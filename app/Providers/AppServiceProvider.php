@@ -42,9 +42,8 @@ class AppServiceProvider extends ServiceProvider
 
         $taggedVersion = ltrim(config('app.version'), 'v');
         try {
-            $latestTrack = MusicNowPlaying::where('played_at', '>', now()->addMinutes(-5))
-                ->latest('played_at')
-                ->first();
+            $latestTrack = MusicNowPlaying::getLatest();
+            $latestTrack = $latestTrack?->played_at->isAfter(now()->subMinutes(5)) ? $latestTrack : null;
         } catch (\Exception $e) {
             $latestTrack = null;
         }

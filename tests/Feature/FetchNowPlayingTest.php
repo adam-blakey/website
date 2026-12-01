@@ -37,7 +37,7 @@ function fakeMusicApis(array|int $spotifyNowPlaying): void
     ]);
 }
 
-it('saves the spotify track and skips last.fm while spotify is playing', function () {
+it('saves the spotify track alongside last.fm while spotify is playing', function () {
     fakeMusicApis([
         'is_playing' => true,
         'currently_playing_type' => 'track',
@@ -54,13 +54,48 @@ it('saves the spotify track and skips last.fm while spotify is playing', functio
 
     expect(Artisan::call('music:fetch'))->toBe(0);
 
-    $track = MusicNowPlaying::sole();
+    expect(MusicNowPlaying::pluck('source')->sort()->values()->all())->toBe(['lastfm', 'spotify']);
+    $track = MusicNowPlaying::where('source', 'spotify')->sole();
     expect($track->source)->toBe('spotify')
         ->and($track->artist_name)->toBe('First Artist, Second Artist')
         ->and($track->track_url)->toBe('https://open.spotify.com/track/1')
         ->and($track->artist_url)->toBe('https://open.spotify.com/artist/1')
         ->and($track->album_url)->toBe('https://open.spotify.com/album/1');
-    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'audioscrobbler'));
+});
+
+it('keeps showing the spotify track when another source later reports the same track', function (string $otherTrack, string $otherArtist) {
+    MusicNowPlaying::create(['track_name' => 'Hey Jude - Remastered 2015', 'artist_name' => 'The Beatles, Billy Preston', 'artwork_url' => 'spotify.jpg', 'played_at' => now()->subHours(3), 'source' => 'spotify']);
+    MusicNowPlaying::create(['track_name' => $otherTrack, 'artist_name' => $otherArtist, 'played_at' => now(), 'source' => 'listenbrainz']);
+
+    $latest = MusicNowPlaying::getLatest();
+
+    expect($latest->source)->toBe('spotify')
+        ->and($latest->artwork_url)->toBe('spotify.jpg')
+        ->and($latest->played_at->isAfter(now()->subMinute()))->toBeTrue();
+})->with([
+    'exact' => ['Hey Jude - Remastered 2015', 'The Beatles, Billy Preston'],
+    'different formatting' => ['hey jude (remastered)', 'The Beatles feat. Billy Preston'],
+    'primary artist only' => ['Hey Jude', 'the beatles'],
+]);
+
+it('shows the other source when it reports a different track to spotify', function (string $otherTrack, string $otherArtist) {
+    MusicNowPlaying::create(['track_name' => 'Hey Jude', 'artist_name' => 'The Beatles', 'played_at' => now()->subMinutes(10), 'source' => 'spotify']);
+    MusicNowPlaying::create(['track_name' => $otherTrack, 'artist_name' => $otherArtist, 'played_at' => now(), 'source' => 'listenbrainz']);
+
+    expect(MusicNowPlaying::getLatest()->source)->toBe('listenbrainz');
+})->with([
+    'different track' => ['Let It Be', 'The Beatles'],
+    'same title, different artist' => ['Hey Jude', 'Wilson Pickett'],
+]);
+
+it('keeps the matching spotify track when clearing old entries', function () {
+    $spotify = MusicNowPlaying::create(['track_name' => 'Hey Jude', 'artist_name' => 'The Beatles', 'played_at' => now()->subHours(3), 'source' => 'spotify']);
+    MusicNowPlaying::create(['track_name' => 'Hey Jude', 'artist_name' => 'The Beatles', 'played_at' => now()->subHours(3), 'source' => 'lastfm']);
+    MusicNowPlaying::create(['track_name' => 'Hey Jude', 'artist_name' => 'The Beatles', 'played_at' => now()->subHours(2)->subMinute(), 'source' => 'lastfm']);
+
+    Artisan::call('music:clear-old');
+
+    expect(MusicNowPlaying::sole()->id)->toBe($spotify->id);
 });
 
 it('falls back to last.fm when spotify has nothing playing', function (array|int $spotifyNowPlaying) {
