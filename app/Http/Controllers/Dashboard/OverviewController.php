@@ -29,7 +29,7 @@ class OverviewController extends Controller
             'postCount' => $posts->count(),
             'upcomingConcertCount' => Concert::upcoming()->count(),
             'contactCount' => Contact::count(),
-            'latestTrack' => MusicNowPlaying::latest('played_at')->first(),
+            'latestTrack' => MusicNowPlaying::getLatest(),
             'blogMediaBytes' => $this->directoryBytes(public_path('storage/blog-media')),
             'resizedImageBytes' => $this->directoryBytes(base_path('resources/img/sizes')),
         ]);

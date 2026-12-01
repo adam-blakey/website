@@ -18,7 +18,7 @@ class ClearOldNowPlaying extends Command
 
         try {
             $cutoffDate = Carbon::now()->subHours(2);
-            $latestId = MusicNowPlaying::latest('played_at')->value('id');
+            $latestId = MusicNowPlaying::getLatest()?->id;
             $count = MusicNowPlaying::where('played_at', '<', $cutoffDate)
                 ->when($latestId, fn ($query) => $query->whereKeyNot($latestId))
                 ->delete();
