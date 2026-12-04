@@ -1,0 +1,26 @@
+[
+    {
+        "title": "The impact of placental structure on haemodynamics and fetal oxygen uptake",
+        "authors": "Zak Crowson, Pedro Mendes, Adam Blakey, Dimitrios Amanitis, Richard McNair, Lopa Leach, Louise Dewick, Magda Fiolna, Nia W. Jones, Kate F. Walker, Carl A. Whitfield, Igor L. Chernyavsky, Oliver E. Jensen, Paul Houston, Matthew E. Hubbard, Reuben D. O'Dea",
+        "venue": "PLOS Computational Biology",
+        "type": "Journal article",
+        "date": "2026-12-01",
+        "link": "https://doi.org/10.1371/journal.pcbi.1013965"
+    },
+    {
+        "title": "The effects of maternal flow on placental diffusion-weighted MRI and intravoxel incoherent motion parameters",
+        "authors": "George J. Hutchinson, Adam Blakey, Nia Jones, Lopa Leach, Neele Dellschaft, Paul Houston, Matthew Hubbard, Reuben O'Dea, Penny Gowland",
+        "venue": "Magnetic Resonance in Medicine",
+        "type": "Journal article",
+        "date": "2024-11-28",
+        "link": "https://doi.org/10.1002/mrm.30379"
+    },
+    {
+        "title": "Placental haemodynamics: a computational study of maternal blood flow and oxygen transport in the human placenta",
+        "authors": "Adam Matthew Blakey",
+        "venue": "University of Nottingham",
+        "type": "PhD thesis",
+        "date": "2024-05-01",
+        "link": "https://eprints.nottingham.ac.uk/79788"
+    }
+]
