@@ -10,6 +10,7 @@ class Publication {
     public string $venue;
     public string $type;
     public Carbon $date;
+    public ?string $doi;
     public string $link;
 
     public function __construct(array $attributes = [])
@@ -19,6 +20,7 @@ class Publication {
         $this->venue = $attributes['venue'] ?? '';
         $this->type = $attributes['type'] ?? '';
         $this->date = Carbon::parse($attributes['date'] ?? 'now');
+        $this->doi = $attributes['doi'] ?? null;
         $this->link = $attributes['link'] ?? '';
     }
 }
