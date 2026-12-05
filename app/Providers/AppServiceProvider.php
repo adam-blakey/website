@@ -6,6 +6,7 @@ use App\Models\Award;
 use App\Models\Qualification;
 use App\Models\MusicNowPlaying;
 use App\Models\ProgrammingTime;
+use App\Models\Publication;
 use App\Models\TabNavLink;
 use App\Models\Talk;
 use App\Models\TimelineEntry;
@@ -42,9 +43,8 @@ class AppServiceProvider extends ServiceProvider
 
         $taggedVersion = ltrim(config('app.version'), 'v');
         try {
-            $latestTrack = MusicNowPlaying::where('played_at', '>', now()->addMinutes(-5))
-                ->latest('played_at')
-                ->first();
+            $latestTrack = MusicNowPlaying::getLatest();
+            $latestTrack = $latestTrack?->played_at->isAfter(now()->subMinutes(5)) ? $latestTrack : null;
         } catch (\Exception $e) {
             $latestTrack = null;
         }
@@ -85,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
         $awards = $this->loadData('awards', Award::class);
         $talks = $this->loadData('talks', Talk::class);
         $qualifications = $this->loadData('qualifications', Qualification::class);
+        $publications = $this->loadData('publications', Publication::class);
 
         View::share('layoutTabEntries', $tabEntries);
         View::share('layoutActiveTab', $active);
@@ -92,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
         View::share('layoutTimelineEntries', $timelineEntries);
         View::share('layoutAwards', collect($awards)->where('featured', true)->sortByDesc('date')->values());
         View::share('layoutQualifications', $qualifications);
+        View::share('layoutPublications', collect($publications)->sortByDesc('date')->values());
         View::share('layoutTalks', collect($talks)->where('featured', true));
         View::share('layoutTaggedVersion', $taggedVersion);
         View::share('layoutLatestTrack', $latestTrack);

@@ -10,7 +10,7 @@ Route::get('/welcome', function () {
 })->name('welcome');
 
 Route::get('/', function () {
-    $latestTrack = \App\Models\MusicNowPlaying::latest('played_at')->first();
+    $latestTrack = \App\Models\MusicNowPlaying::getLatest();
     $randomPost = \App\Models\BlogPost::with('featuredMedia')->inRandomOrder()->first();
     $nextConcert = \App\Models\Concert::getNextConcert();
 
@@ -49,7 +49,7 @@ Route::get('/interests/software', function() {
 
 Route::get('/now', function() {
     return view('now', [
-        'latestTrack' => \App\Models\MusicNowPlaying::latest('played_at')->first(),
+        'latestTrack' => \App\Models\MusicNowPlaying::getLatest(),
         'programmingTime' => \App\Models\ProgrammingTime::getLatest(),
     ]);
 })->name('now');

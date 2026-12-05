@@ -18,14 +18,9 @@ class FetchNowPlaying extends Command
         $this->info('Fetching latest tracks from music services...');
 
         if (config('music-services.spotify.enabled')) {
-            $spotifyTrack = (new MusicServiceManager())->addService(new SpotifyService())->fetchFromAllSources()->first();
-            if ($spotifyTrack) {
-                $this->info("[spotify] Updated: {$spotifyTrack->artist_name} - {$spotifyTrack->track_name}");
-                return self::SUCCESS;
-            }
+            $manager->addService(new SpotifyService());
         }
 
-        // Add configured services
         if (config('music-services.lastfm.enabled')) {
             $manager->addService(new LastFmService());
         }
