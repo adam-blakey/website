@@ -17,6 +17,16 @@ it('returns a successful response for about page', function () {
     $response->assertStatus(200);
 });
 
+it('lists publications including the phd thesis on the about page', function () {
+    $this->get('/about')
+        ->assertSee('Publications')
+        ->assertSee('PhD thesis')
+        ->assertSee('https://eprints.nottingham.ac.uk/79788')
+        ->assertSee('DOI: ', false)
+        ->assertSee('10.1371/journal.pcbi.1013965')
+        ->assertDontSee('Pedro Mendes');
+});
+
 it('returns a successful response for timeline page', function () {
     $response = $this->get('/about/timeline');
     $response->assertStatus(200);
