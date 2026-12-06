@@ -2,32 +2,26 @@
 
 use App\Helpers\ScheduleRuns;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\Facades\Artisan;
 
-it('throws with the command output when a scheduled command fails', function () {
-    Artisan::command('music:fetch', function () {
-        $this->error('Last.fm is down');
+function finishScheduledRun(string $task, int $exitCode, string $output = ''): void
+{
+    $event = collect(app(Schedule::class)->events())->firstWhere('description', $task);
+    file_put_contents($event->output, $output);
+    $event->finish(app(), $exitCode);
+}
 
-        return 1;
-    });
-    $event = collect(app(Schedule::class)->events())->firstWhere('description', 'music:fetch');
+it('runs every scheduled task as its own artisan process', function () {
+    $events = collect(app(Schedule::class)->events());
 
-    expect(fn () => $event->run(app()))->toThrow(RuntimeException::class, 'music:fetch failed: Last.fm is down');
+    expect($events)->not->toBeEmpty()
+        ->each(fn ($event) => $event->command->toContain('artisan')->toContain($event->value->description));
 });
 
 it('records each scheduled run, keeping the latest few', function () {
-    $outcomes = [...array_fill(0, ScheduleRuns::KEPT, 0), 1];
-    Artisan::command('music:fetch', function () use (&$outcomes) {
-        $this->error('Last.fm is down');
-
-        return array_shift($outcomes);
-    });
-    $event = collect(app(Schedule::class)->events())->firstWhere('description', 'music:fetch');
-
     foreach (range(1, ScheduleRuns::KEPT) as $run) {
-        $event->run(app());
+        finishScheduledRun('music:fetch', 0);
     }
-    expect(fn () => $event->run(app()))->toThrow(RuntimeException::class);
+    finishScheduledRun('music:fetch', 1, "Last.fm is down\n");
 
     $runs = ScheduleRuns::latestFirst('music:fetch');
     expect($runs)->toHaveCount(ScheduleRuns::KEPT)
@@ -35,10 +29,9 @@ it('records each scheduled run, keeping the latest few', function () {
         ->and($runs[1])->toMatchArray(['succeeded' => true, 'output' => null]);
 });
 
-it('records a scheduled run that throws', function () {
-    Artisan::command('music:fetch', fn () => throw new LogicException('Bad config'));
-    $event = collect(app(Schedule::class)->events())->firstWhere('description', 'music:fetch');
+it('records a run whose process died as failed', function () {
+    finishScheduledRun('blog:generate-responsive-images', 255, 'PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted');
 
-    expect(fn () => $event->run(app()))->toThrow(LogicException::class, 'Bad config');
-    expect(ScheduleRuns::latestFirst('music:fetch')[0])->toMatchArray(['succeeded' => false, 'output' => 'Bad config']);
+    expect(ScheduleRuns::latestFirst('blog:generate-responsive-images')[0])
+        ->toMatchArray(['succeeded' => false, 'output' => 'PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted']);
 });
