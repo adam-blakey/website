@@ -80,6 +80,14 @@ it('estimates breaths, heartbeats and orbit distance from the time of day on the
         ->assertSee('107,208 km travelled around the Sun today');
 });
 
+it('shows programming time fetched in the last two minutes as updated just now', function () {
+    \App\Models\ProgrammingTime::create(['time_text' => '1 hr', 'total_seconds' => 3600, 'fetched_at' => now()->subSeconds(54)]);
+    $this->get('/now')->assertSee('Updated just now');
+
+    $this->travel(5)->minutes();
+    $this->get('/now')->assertSee('Updated 5 minutes ago');
+});
+
 it('links the version to its release', function () {
     View::share('layoutTaggedVersion', '1.4.0');
     $this->get('/')->assertSee('href="https://github.com/adam-blakey/website/releases/tag/v1.4.0"', false);
