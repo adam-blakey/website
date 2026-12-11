@@ -107,6 +107,11 @@ class GenerateResponsiveImages extends Command
             return;
         }
 
+        if (! $this->fitsInMemory($originalPath)) {
+            $this->error("Too large to resize in the memory PHP allows: {$originalPath}");
+            return;
+        }
+
         try {
             // Load the image
             $image = Image::fromFile($originalPath);
@@ -234,6 +239,16 @@ class GenerateResponsiveImages extends Command
                 $this->info("Updated content for post: {$post->title}");
             }
         }
+    }
+
+    private function fitsInMemory(string $path): bool
+    {
+        [$width, $height] = @getimagesize($path) ?: [0, 0];
+        $limit = ini_parse_quantity(ini_get('memory_limit'));
+        $decodedCopiesHeldAtOnce = 2;
+        $bytesPerPixel = 5;
+
+        return $limit < 0 || $width * $height * $bytesPerPixel * $decodedCopiesHeldAtOnce < $limit - memory_get_usage();
     }
 
     /**
