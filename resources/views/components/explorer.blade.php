@@ -62,8 +62,8 @@
     </nav>
 </dialog>
 <script>
-    document.querySelector('a[href="#open-file"]')?.addEventListener('click', (e) => {
+    document.querySelectorAll('a[href="#open-file"]').forEach((trigger) => trigger.addEventListener('click', (e) => {
         e.preventDefault();
         document.getElementById('open-file').showModal();
-    });
+    }));
 </script>

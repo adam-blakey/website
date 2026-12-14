@@ -16,3 +16,7 @@ it('lists every page in the open file dialog', function () {
         ->assertSee('href="'.route('about.awards').'"', false)
         ->assertSee('href="'.route('blog.index').'"', false);
 });
+
+it('shows a menu button on small screens that opens the page list', function () {
+    $this->get('/')->assertSee('href="#open-file" aria-label="All pages"', false);
+});
