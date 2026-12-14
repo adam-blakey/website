@@ -31,6 +31,7 @@ class Concert extends Model
         ],
         'Equilibrium Symphony Orchestra' => [
             'website' => 'https://www.instagram.com/equilibrium_orchestra/',
+            'icon' => '/img/ensembles/equilibrium.jpg',
         ],
     ];
 
