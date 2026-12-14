@@ -51,19 +51,17 @@
             <a class="{{ $row }} {{ $rowState($key === $active && !$inFolder) }} pl-2" href="{{ route($link->path) }}">
                 {!! $mdi($link->icon, $link->color, 16) !!} {{ explode('.', $link->path)[0] }}.md
             </a>
-        @endforeach
-        @foreach ($folders as $folder => $files)
-            @foreach ($files as $file => $icon)
-                <a class="{{ $row }} {{ $rowState(request()->routeIs($folder . '.' . $file)) }} pl-2" href="{{ route($folder . '.' . $file) }}">
-                    {!! $mdi($icon, $folderColors[$folder], 16) !!} <span><span class="text-gray-500">{{ $folder }}/</span>{{ $file }}.md</span>
+            @foreach ($folders[$key] ?? [] as $file => $icon)
+                <a class="{{ $row }} {{ $rowState(request()->routeIs($key . '.' . $file)) }} pl-8" href="{{ route($key . '.' . $file) }}">
+                    {!! $mdi($icon, $folderColors[$key], 16) !!} {{ $file }}.md
                 </a>
             @endforeach
         @endforeach
     </nav>
 </dialog>
 <script>
-    document.querySelector('a[href="#open-file"]')?.addEventListener('click', (e) => {
+    document.querySelectorAll('a[href="#open-file"]').forEach((trigger) => trigger.addEventListener('click', (e) => {
         e.preventDefault();
         document.getElementById('open-file').showModal();
-    });
+    }));
 </script>

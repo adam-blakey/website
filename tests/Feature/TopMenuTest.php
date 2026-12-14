@@ -16,3 +16,13 @@ it('lists every page in the open file dialog', function () {
         ->assertSee('href="'.route('about.awards').'"', false)
         ->assertSee('href="'.route('blog.index').'"', false);
 });
+
+it('shows a menu button on small screens that opens the page list', function () {
+    $this->get('/')->assertSee('href="#open-file" aria-label="All pages"', false);
+});
+
+it('lists subpages under their parent page in the open file dialog', function () {
+    $dialog = str($this->get('/')->getContent())->between('<dialog id="open-file"', '</dialog>');
+
+    expect((string) $dialog)->toMatch('#href="'.preg_quote(route('about'), '#').'".*href="'.preg_quote(route('about.timeline'), '#').'".*href="'.preg_quote(route('interests'), '#').'".*href="'.preg_quote(route('interests.music'), '#').'".*href="'.preg_quote(route('now'), '#').'"#s');
+});
