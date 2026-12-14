@@ -17,10 +17,22 @@ class Concert extends Model
             'website' => 'https://cirrusquartet.uk',
             'icon' => 'https://cirrusquartet.uk/wp-content/uploads/2024/09/C-white-300x300.png',
         ],
-        'Nottingham Symphonic Wind Orchestra' => [],
-        'Nottingham Wind Ensemble' => [],
-        'Nottinghamshire Police Band' => [],
-        'Equilibrium Symphony Orchestra' => [],
+        'Nottingham Symphonic Wind Orchestra' => [
+            'website' => 'https://nsw.org.uk/nswo/',
+            'icon' => 'https://nsw.org.uk/wp-content/uploads/2022/04/logo-small-150x150.jpg',
+        ],
+        'Nottingham Wind Ensemble' => [
+            'website' => 'https://nsw.org.uk/nwe/',
+            'icon' => 'https://nsw.org.uk/wp-content/uploads/2022/04/logo-small-150x150.jpg',
+        ],
+        'Nottinghamshire Police Band' => [
+            'website' => 'https://nottspoliceband.co.uk/',
+            'icon' => 'https://nottspoliceband.co.uk/wp-content/uploads/2025/05/Notts-Police-Band-C111R-White-v01-244x300.png',
+        ],
+        'Equilibrium Symphony Orchestra' => [
+            'website' => 'https://www.instagram.com/equilibrium_orchestra/',
+            'icon' => '/img/ensembles/equilibrium.jpg',
+        ],
     ];
 
     protected $fillable = [
