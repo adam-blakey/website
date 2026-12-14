@@ -20,3 +20,10 @@ it('lists every page in the open file dialog', function () {
 it('shows a menu button on small screens that opens the page list', function () {
     $this->get('/')->assertSee('href="#open-file" aria-label="All pages"', false);
 });
+
+it('keeps the file menu and tool strip out of ordinary pages', function () {
+    $this->get('/')
+        ->assertDontSee('aria-label="Tool windows"', false)
+        ->assertDontSee('>File</button>', false)
+        ->assertSee('href="'.route('editor.show').'"', false);
+});

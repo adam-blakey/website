@@ -38,7 +38,6 @@
     <x-top-nav :topMenuEntries="$layoutTopMenuEntries" />
 
     <div class="flex flex-1 min-h-0 gap-1.5 px-1.5 pb-14 sm:pb-8 lg:pb-0">
-        <x-tool-stripe />
         <x-explorer :tabEntries="$layoutTabEntries" :active="$layoutActiveTab" />
 
         <div class="flex flex-col flex-1 min-w-0 rounded-xl bg-gray-900 overflow-hidden">
