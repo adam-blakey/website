@@ -41,7 +41,7 @@
                 <p class="text-sm text-gray-400">
                     <x-a :href="$concert->ensemble_website" class="inline-flex items-center gap-1">
                         @if ($concert->ensemble_icon)
-                            <img src="{{ $concert->ensemble_icon }}" alt="" class="w-4 h-4 rounded-sm" />
+                            <img src="{{ $concert->ensemble_icon }}" alt="" class="w-4 h-4 rounded-sm object-contain" />
                         @endif
                         {{ $concert->ensemble }}
                     </x-a>
