@@ -17,6 +17,10 @@ class Concert extends Model
             'website' => 'https://cirrusquartet.uk',
             'icon' => 'https://cirrusquartet.uk/wp-content/uploads/2024/09/C-white-300x300.png',
         ],
+        'Nottingham Symphonic Wind Orchestra' => [],
+        'Nottingham Wind Ensemble' => [],
+        'Nottinghamshire Police Band' => [],
+        'Equilibrium Symphony Orchestra' => [],
     ];
 
     protected $fillable = [
