@@ -1,6 +1,6 @@
 @props([])
 
-<x-layout>
+<x-layout title="Scouts">
     <h3><a class="hover:underline" href="#"><span class="text-gray-500">###</span> Scouts</a></h3>
     <div class="mb-2">
         <x-card-grid :columns="3">

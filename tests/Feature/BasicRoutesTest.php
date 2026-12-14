@@ -107,3 +107,13 @@ it('includes the goatcounter script only when a code is configured', function ()
         ->assertSee('https://adam-blakey.goatcounter.com/count', false)
         ->assertSee('href="https://adam-blakey.goatcounter.com"', false);
 });
+
+it('gives each page its own title', function (string $path, string $title) {
+    $this->get($path)->assertSee("<title>{$title}</title>", false);
+})->with([
+    ['/', 'Adam Blakey'],
+    ['/about/timeline', 'Timeline · Adam Blakey'],
+    ['/about/awards', 'Awards &amp; Honours · Adam Blakey'],
+    ['/interests/music', 'Music · Adam Blakey'],
+    ['/blog', 'Blog · Adam Blakey'],
+]);
