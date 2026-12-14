@@ -7,7 +7,7 @@
     'previousPost'
 ])
 
-<x-layout>
+<x-layout :title="$title">
     <div class="container px-4 py-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Main content -->

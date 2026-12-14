@@ -1,6 +1,6 @@
 @props(['concerts'])
 
-<x-layout>
+<x-layout title="Music">
     <h3><span class="text-gray-500">###</span> Music</h3>
     <div class="mb-2">
         <x-card-grid :columns="3">

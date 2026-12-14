@@ -2,6 +2,9 @@
 
 <header class="flex h-10 shrink-0 items-center justify-between gap-2 px-2 text-[13px] text-gray-300">
     <div class="flex items-center gap-1 min-w-0">
+        <a class="lg:hidden grid place-items-center size-8 rounded-md text-gray-300 hover:bg-gray-600/60 hover:text-white transition-colors" href="#open-file" aria-label="All pages" title="All pages">
+            {!! $mdi('menu', '', 20) !!}
+        </a>
         <a class="flex items-center gap-2 rounded-md px-1.5 py-1 font-semibold text-gray-100 hover:bg-gray-600/60 transition-colors" href="/" aria-label="AB adam-blakey home">
             <span class="grid place-items-center size-5 rounded bg-gradient-to-br from-blue-500 to-violet-500 text-[10px] font-bold text-white">AB</span>
             <span class="hidden sm:inline">adam-blakey</span>

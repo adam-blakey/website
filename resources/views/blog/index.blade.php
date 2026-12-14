@@ -7,7 +7,7 @@
     'filtered_tags' => [],
 ])
 
-<x-layout>
+<x-layout :title="$title">
     @if ($title != "Blog")
         <h3><span class="text-gray-500">###</span> {{ $title }}</h3>
     @endif

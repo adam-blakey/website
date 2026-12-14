@@ -1,5 +1,6 @@
 @props([
     'description' => "Adam Blakey is a software developer, clarinettist, Scout, and fan of all things maths.",
+    'title' => null,
 ])
 
 @php
@@ -12,7 +13,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Adam Blakey</title>
+    <title>{{ collect([$title ?? ($layoutActiveTab === 'welcome' ? null : Helpers::getPageName($layoutTabEntries, $layoutActiveTab)), 'Adam Blakey'])->filter()->join(' · ') }}</title>
     <meta name="description" content="{{ $description }}">
     <link type="image/x-icon" href="{{ asset('favicon.ico') }}" rel="icon">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
