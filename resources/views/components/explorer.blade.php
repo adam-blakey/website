@@ -59,9 +59,6 @@
                 </a>
             @endforeach
         @endforeach
-        <a class="{{ $row }} {{ $rowState(request()->routeIs('editor.show')) }} pl-2" href="{{ route('editor.show') }}">
-            {!! $mdi('file-plus', 'text-gray-400', 16) !!} New File
-        </a>
     </nav>
 </dialog>
 <script>
@@ -69,10 +66,4 @@
         e.preventDefault();
         document.getElementById('open-file').showModal();
     }));
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-            e.preventDefault();
-            document.getElementById('open-file').showModal();
-        }
-    });
 </script>

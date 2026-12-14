@@ -59,14 +59,14 @@ class AppServiceProvider extends ServiceProvider
         $programmingTimeUrl = env('WAKAPI_LEADERBOARD_URL');
 
         $topMenuEntries = [
-            ...request()->is('editor') ? [new TopMenuEntry([
+            new TopMenuEntry([
                 'name' => 'File',
                 'subEntries' => [
                     new TopMenuSubEntry(['name' => 'New File', 'url' => 'editor', 'icon' => 'file-plus']),
                     new TopMenuSubEntry(['name' => 'Open File…', 'url' => '#open-file', 'icon' => 'folder-open']),
-                    new TopMenuSubEntry(['name' => 'Save File', 'url' => '#save-file', 'icon' => 'content-save']),
+                    new TopMenuSubEntry(['name' => 'Save File', 'url' => '#save-file', 'icon' => 'content-save', 'enabled' => request()->is('editor')]),
                 ]
-            ])] : [],
+            ]),
             new TopMenuEntry([
                 'name' => 'Socials',
                 'subEntries' => collect(config('socials.platforms'))
