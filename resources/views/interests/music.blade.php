@@ -59,7 +59,7 @@
                 </div>
                 <iframe class="w-full aspect-video rounded" src="https://www.youtube-nocookie.com/embed/arN2Efue_LI" title="Blowsoc's Online-aganza 2 — Robin Hood: Prince of Thieves" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
             </x-card-grid-item>
-            <x-card-grid-item :colSpan="3" title="Upcoming concerts ({{ $concerts->count() }})">
+            <x-card-grid-item id="upcoming-concerts" :colSpan="3" title="Upcoming concerts ({{ $concerts->count() }})">
                 @if($concerts->isEmpty())
                     <p class="text-sm text-gray-500 mt-4">No upcoming concerts at the moment. Check back later!</p>
                 @else

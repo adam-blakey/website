@@ -7,7 +7,7 @@
     'color' => 'bg-gray-800'
 ])
 
-<div class="relative row-span-1 col-span-1 {{ $rowSpan > 1 ? 'lg:row-span-' . $rowSpan : '' }} {{
+<div {{ $attributes }} class="relative row-span-1 col-span-1 {{ $rowSpan > 1 ? 'lg:row-span-' . $rowSpan : '' }} {{
     match($colSpan) {
         1 => 'lg:col-span-1',
         2 => 'lg:col-span-2',
