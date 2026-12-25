@@ -52,7 +52,7 @@
 
     <div class="flex items-center gap-1.5 shrink-0">
         <a class="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-gray-600/60 hover:text-white transition-colors" href="{{ route('contact') }}" title="Run: Say hello">
-            <span class="hidden sm:inline text-gray-400">Say hello</span>
+            <span class="text-gray-400">Say hello</span>
             {!! $mdi('play', 'text-emerald-400', 18) !!}
         </a>
         <a class="rounded-full ring-1 ring-gray-600 hover:ring-blue-400 transition" href="{{ route('about') }}" aria-label="About Adam">
