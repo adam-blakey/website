@@ -117,3 +117,7 @@ it('gives each page its own title', function (string $path, string $title) {
     ['/interests/music', 'Music · Adam Blakey'],
     ['/blog', 'Blog · Adam Blakey'],
 ]);
+
+it('puts upcoming concerts first on the music page', function () {
+    $this->get('/interests/music')->assertSeeInOrder(['id="upcoming-concerts"', 'My musical background'], false);
+});
