@@ -4,7 +4,7 @@ it('opens top menu dropdowns on touch devices', function () {
     $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
     $css = file_get_contents(public_path('build/'.$manifest['resources/css/app.css']['file']));
 
-    expect($css)->toContain('.group-hover\:block')
+    expect($css)->toContain('.group-hover\:w-52')
         ->not->toMatch('/@media\s*\(hover:\s*hover\)/');
 });
 
@@ -34,4 +34,10 @@ it('labels pages by what they contain in the tabs, tree and open file dialog', f
         ->assertSee('Software projects')
         ->assertDontSee('timeline.md')
         ->assertDontSee('interests.md');
+});
+
+it('opens top menu dropdowns when a keyboard user focuses them', function () {
+    $menu = str($this->get('/')->getContent())->between('<header', '</header>');
+
+    expect(substr_count($menu, 'group-has-focus-visible:w-52'))->toBe(2);
 });

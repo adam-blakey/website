@@ -14,7 +14,7 @@
             @foreach ($topMenuEntries as $entry)
                 <div class="group relative cursor-pointer">
                     <button class="select-none rounded-md px-2 py-1 group-hover:bg-gray-600/60 group-hover:text-white transition-colors">{{ $entry->name }}</button>
-                    <div class="absolute left-0 top-full hidden pt-1 w-52 group-hover:block z-20">
+                    <div class="absolute left-0 top-full w-0 overflow-hidden pt-1 group-hover:w-52 group-hover:overflow-visible group-has-focus-visible:w-52 group-has-focus-visible:overflow-visible z-20">
                         <ul class="p-1 rounded-lg border border-gray-600 bg-gray-700 shadow-2xl shadow-black/50">
                             @foreach ($entry->subEntries as $item)
                                 <li>
