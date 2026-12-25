@@ -50,7 +50,9 @@
                     <span class="font-medium">{{ $concert->formatted_start_date }}</span> at
                     <span class="font-medium">{{ $concert->formatted_time_range }}</span>
                 </time>
-                <p class="text-sm mt-1"><x-a :href="$concert->map_url">{{ $concert->location }}</x-a></p>
+                @if (filled($concert->location))
+                    <p class="text-sm mt-1"><x-a :href="$concert->map_url">{{ $concert->location }}</x-a></p>
+                @endif
                 <div class="prose dark:prose-invert max-w-none my-2 text-sm">
                     {{ Str::limit(html_entity_decode(strip_tags($concert->description), ENT_QUOTES | ENT_HTML5), 800) }}
                 </div>

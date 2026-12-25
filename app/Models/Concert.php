@@ -77,7 +77,7 @@ class Concert extends Model
 
     public function getMapUrlAttribute(): ?string
     {
-        if ($this->location === 'TBA') {
+        if (blank($this->location) || $this->location === 'TBA') {
             return null;
         }
 
