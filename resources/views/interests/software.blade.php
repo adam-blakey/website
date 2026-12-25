@@ -95,7 +95,7 @@
                     </ul>
                 </div>
             </x-card-grid-item>
-            <x-card-grid-item :colSpan="3" title="Personal projects">
+            <x-card-grid-item id="projects" :colSpan="3" title="Personal projects">
                 <p class="mb-4">In my spare time, I enjoy developing websites and bespoke software. Some of my personal projects include:</p>
                 <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($projects as $project)

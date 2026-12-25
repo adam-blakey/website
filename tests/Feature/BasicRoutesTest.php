@@ -140,3 +140,16 @@ it('links the software page to the full timeline', function () {
 it('puts the timeline before awards on the about page', function () {
     $this->get('/about')->assertSeeInOrder(['Recent-ish timeline', 'Latest award', 'Publications']);
 });
+
+it('signposts career, projects, talks, concerts, blog and contact from the home page', function () {
+    $this->get('/')->assertSeeInOrder([
+        'href="' . route('about.timeline') . '"',
+        'href="' . route('interests.software') . '#projects"',
+        'href="' . route('about.talks') . '"',
+        'href="' . route('interests.music') . '#upcoming-concerts"',
+        'href="' . route('blog.index') . '"',
+        'href="' . route('contact') . '"',
+    ], false);
+
+    $this->get('/interests/software')->assertSee('id="projects"', false);
+});
