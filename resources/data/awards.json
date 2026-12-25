@@ -9,6 +9,15 @@
         "icon": "tree"
     },
     {
+        "title": "Best Talk, British Applied Mathematics Colloquium",
+        "date": "2023-04-01",
+        "description": "Awarded at the 2023 colloquium in Bristol for my PhD talk, “Placental haemodynamics: Transport effects at the organ scale”.",
+        "image": null,
+        "link": null,
+        "featured": true,
+        "icon": "presentation"
+    },
+    {
         "title": "PGR Demonstrator Award",
         "date": "2022-07-01",
         "description": "Awarded in July 2022 for work delivering the Python component MTHS1001 (first-year non-Maths Core Maths module).",
