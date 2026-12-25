@@ -14,11 +14,11 @@ class Helpers
 
         // TODO: Messy.
         if ($currentTab == 'editor') {
-            return 'editor';
+            return route('editor.show');
         }
 
         if (Arr::has($tabs, $currentTab)) {
-            return Arr::get($tabs, $currentTab)->path;
+            return route(Arr::get($tabs, $currentTab)->path);
         }
 
         return null;

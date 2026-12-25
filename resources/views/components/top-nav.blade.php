@@ -14,7 +14,7 @@
             @foreach ($topMenuEntries as $entry)
                 <div class="group relative cursor-pointer">
                     <button class="select-none rounded-md px-2 py-1 group-hover:bg-gray-600/60 group-hover:text-white transition-colors">{{ $entry->name }}</button>
-                    <div class="absolute left-0 top-full hidden pt-1 w-52 group-hover:block z-20">
+                    <div class="absolute left-0 top-full w-0 overflow-hidden pt-1 group-hover:w-52 group-hover:overflow-visible group-has-focus-visible:w-52 group-has-focus-visible:overflow-visible z-20">
                         <ul class="p-1 rounded-lg border border-gray-600 bg-gray-700 shadow-2xl shadow-black/50">
                             @foreach ($entry->subEntries as $item)
                                 <li>
@@ -52,7 +52,7 @@
 
     <div class="flex items-center gap-1.5 shrink-0">
         <a class="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-gray-600/60 hover:text-white transition-colors" href="{{ route('contact') }}" title="Run: Say hello">
-            <span class="hidden sm:inline text-gray-400">Say hello</span>
+            <span class="text-gray-400">Say hello</span>
             {!! $mdi('play', 'text-emerald-400', 18) !!}
         </a>
         <a class="rounded-full ring-1 ring-gray-600 hover:ring-blue-400 transition" href="{{ route('about') }}" aria-label="About Adam">

@@ -4,7 +4,7 @@ it('opens top menu dropdowns on touch devices', function () {
     $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
     $css = file_get_contents(public_path('build/'.$manifest['resources/css/app.css']['file']));
 
-    expect($css)->toContain('.group-hover\:block')
+    expect($css)->toContain('.group-hover\:w-52')
         ->not->toMatch('/@media\s*\(hover:\s*hover\)/');
 });
 
@@ -25,4 +25,10 @@ it('lists subpages under their parent page in the open file dialog', function ()
     $dialog = str($this->get('/')->getContent())->between('<dialog id="open-file"', '</dialog>');
 
     expect((string) $dialog)->toMatch('#href="'.preg_quote(route('about'), '#').'".*href="'.preg_quote(route('about.timeline'), '#').'".*href="'.preg_quote(route('interests'), '#').'".*href="'.preg_quote(route('interests.music'), '#').'".*href="'.preg_quote(route('now'), '#').'"#s');
+});
+
+it('opens top menu dropdowns when a keyboard user focuses them', function () {
+    $menu = str($this->get('/')->getContent())->between('<header', '</header>');
+
+    expect(substr_count($menu, 'group-has-focus-visible:w-52'))->toBe(2);
 });

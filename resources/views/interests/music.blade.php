@@ -4,6 +4,17 @@
     <h3><span class="text-gray-500">###</span> Music</h3>
     <div class="mb-2">
         <x-card-grid :columns="3">
+            <x-card-grid-item id="upcoming-concerts" :colSpan="3" title="Upcoming concerts ({{ $concerts->count() }})">
+                @if($concerts->isEmpty())
+                    <p class="text-sm text-gray-500 mt-4">No upcoming concerts at the moment. Check back later!</p>
+                @else
+                    <x-card-grid :columns="3">
+                        @foreach($concerts as $concert)
+                            <x-card-grid-item.concert :concert="$concert" color="bg-gray-700" />
+                        @endforeach
+                    </x-card-grid>
+                @endif
+            </x-card-grid-item>
             <x-card-grid-item :colSpan="2" title="My musical background">
                 <div class="mb-4 space-y-2">
                     <p>I started the "clarinet" at age 8. Or at least, that's the one that goes off to the side, right? After some confusion in my first music lesson, I discovered that I really wanted to play the "flute", but I was too scared to admit I'd mixed up these two instruments. From this fortunate mix-up, I have had a very enjoyable time playing the clarinet as a hobby.</p>
@@ -58,17 +69,6 @@
                     <p>Our performers voted to support <x-a href="http://www.nidas.org.uk/">Nottinghamshire Independent Domestic Abuse Services</x-a> for proceeds from the video, who offer a family-based approach to supporting people affected by domestic abuse in the Mansfield and Ashfield areas.</p>
                 </div>
                 <iframe class="w-full aspect-video rounded" src="https://www.youtube-nocookie.com/embed/arN2Efue_LI" title="Blowsoc's Online-aganza 2 — Robin Hood: Prince of Thieves" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
-            </x-card-grid-item>
-            <x-card-grid-item id="upcoming-concerts" :colSpan="3" title="Upcoming concerts ({{ $concerts->count() }})">
-                @if($concerts->isEmpty())
-                    <p class="text-sm text-gray-500 mt-4">No upcoming concerts at the moment. Check back later!</p>
-                @else
-                    <x-card-grid :columns="3">
-                        @foreach($concerts as $concert)
-                            <x-card-grid-item.concert :concert="$concert" color="bg-gray-700" />
-                        @endforeach
-                    </x-card-grid>
-                @endif
             </x-card-grid-item>
         </x-card-grid>
     </div>

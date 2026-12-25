@@ -200,5 +200,5 @@ it('links concert cards to the event and the group, in 24-hour time', function (
         ->assertSee('href="https://www.google.com/maps/search/?api=1&amp;query=St+George%27s+Church%2C+14+Church+Ln%2C+Ticknall%2C+Derby+DE73+7JU"', false)
         ->assertDontSee('View all concerts');
 
-    $this->get('/')->assertOk()->assertSee('View all concerts');
+    expect($this->get('/')->assertOk()->getContent())->toMatch('/#upcoming-concerts"[^>]*>\s*View all concerts/');
 });

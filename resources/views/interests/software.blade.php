@@ -37,7 +37,7 @@
                     <p class="mb-2">I'm currently a Software Engineer at Capital One, where I'm working in one of the Site Reliability Engineer teams (SRE) as of October 2026. We look after the services that support new customer applications.</p>
                     <p class="mb-2">Before starting in this team, I worked in another team working on our Java microservices that manage Balance Transfers and Credit Limit Increases, as well as updates to our mobile apps (predominantly Swift on iOS).</p>
                 </div>
-                <x-a view="about" :class="$buttonClass" :noUnderline="true">
+                <x-a view="about.timeline" :class="$buttonClass" :noUnderline="true">
                     See my full timeline
                     {!! $mdi('arrow-right', 'pl-1') !!}
                 </x-a>
@@ -95,7 +95,7 @@
                     </ul>
                 </div>
             </x-card-grid-item>
-            <x-card-grid-item :colSpan="3" title="Personal projects">
+            <x-card-grid-item id="projects" :colSpan="3" title="Personal projects">
                 <p class="mb-4">In my spare time, I enjoy developing websites and bespoke software. Some of my personal projects include:</p>
                 <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($projects as $project)

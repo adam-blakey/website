@@ -11,8 +11,8 @@
         @endif
 
         <x-card>
-            <div class="flex flex-col md:flex-row">
-                <div class="md:w-1/3 mb-6 md:mb-0 md:mr-6">
+            <div class="flex flex-col-reverse md:flex-row">
+                <div class="md:w-1/3 mt-6 md:mt-0 md:mr-6">
                     <x-img src="resources/img/adam-outdoors.jpg" sizes="(min-width: 768px) 33vw, 100vw" caption="Adam smiling on a mountain path" class="rounded-lg shadow-lg w-full" />
                 </div>
                 <div class="md:w-2/3">

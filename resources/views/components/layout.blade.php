@@ -46,7 +46,7 @@
 
             <main class="flex-1 px-4 py-6 sm:px-8 sm:py-8 overflow-y-auto text-gray-300">
                 <h1><a class="hover:text-blue-400 transition-colors" href="/"><span class="font-mono font-medium text-keyword">#</span> Adam Blakey</a></h1>
-                <h2 class="mt-1 mb-6"><a class="text-gray-400 hover:text-blue-400 transition-colors" href="/{{ Helpers::getPageLink($layoutTabEntries, $layoutActiveTab) }}"><span class="font-mono font-medium text-keyword">##</span> {{ Helpers::getPageName($layoutTabEntries, $layoutActiveTab) }}</a></h2>
+                <h2 class="mt-1 mb-6"><a class="text-gray-400 hover:text-blue-400 transition-colors" href="{{ Helpers::getPageLink($layoutTabEntries, $layoutActiveTab) }}"><span class="font-mono font-medium text-keyword">##</span> {{ Helpers::getPageName($layoutTabEntries, $layoutActiveTab) }}</a></h2>
                 {{ $slot }}
             </main>
         </div>
