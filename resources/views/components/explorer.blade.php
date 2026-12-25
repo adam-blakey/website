@@ -2,17 +2,8 @@
 
 @php
     $folders = [
-        'about' => [
-            'timeline' => ['icon' => 'timeline-clock', 'name' => 'Career timeline'],
-            'awards' => ['icon' => 'trophy', 'name' => 'Awards'],
-            'qualifications' => ['icon' => 'certificate', 'name' => 'Qualifications'],
-            'talks' => ['icon' => 'presentation', 'name' => 'Talks'],
-        ],
-        'interests' => [
-            'music' => ['icon' => 'music-note', 'name' => 'Music and concerts'],
-            'scouts' => ['icon' => 'campfire', 'name' => 'Scouts'],
-            'software' => ['icon' => 'code-tags', 'name' => 'Software projects'],
-        ],
+        'about' => ['timeline' => 'timeline-clock', 'awards' => 'trophy', 'qualifications' => 'certificate', 'talks' => 'presentation'],
+        'interests' => ['music' => 'music-note', 'scouts' => 'campfire', 'software' => 'code-tags'],
     ];
     $folderColors = ['about' => 'text-violet-400/80', 'interests' => 'text-rose-400/80'];
     $inFolder = request()->routeIs(...array_map(fn ($folder) => $folder . '.*', array_keys($folders)));
@@ -34,15 +25,15 @@
             <div class="{{ $row }} pl-5 text-gray-300">
                 {!! $mdi('chevron-down', 'text-gray-500', 14) !!} {!! $mdi('folder-outline', 'text-gray-400', 16) !!} {{ $folder }}
             </div>
-            @foreach ($files as $file => $page)
+            @foreach ($files as $file => $icon)
                 <a class="{{ $row }} {{ $rowState(request()->routeIs($folder . '.' . $file)) }} pl-[3.25rem]" href="{{ route($folder . '.' . $file) }}">
-                    {!! $mdi($page['icon'], $folderColors[$folder], 16) !!} {{ $page['name'] }}
+                    {!! $mdi($icon, $folderColors[$folder], 16) !!} {{ $file }}.md
                 </a>
             @endforeach
         @endforeach
         @foreach ($tabEntries as $key => $link)
             <a class="{{ $row }} {{ $rowState($key === $active && !$inFolder) }} pl-9" href="{{ route($link->path) }}">
-                {!! $mdi($link->icon, $link->color, 16) !!} {{ $link->name }}
+                {!! $mdi($link->icon, $link->color, 16) !!} {{ explode('.', $link->path)[0] }}.md
             </a>
         @endforeach
     </div>
@@ -58,11 +49,11 @@
     <nav class="p-1.5" aria-label="Pages">
         @foreach ($tabEntries as $key => $link)
             <a class="{{ $row }} {{ $rowState($key === $active && !$inFolder) }} pl-2" href="{{ route($link->path) }}">
-                {!! $mdi($link->icon, $link->color, 16) !!} {{ $link->name }}
+                {!! $mdi($link->icon, $link->color, 16) !!} {{ explode('.', $link->path)[0] }}.md
             </a>
-            @foreach ($folders[$key] ?? [] as $file => $page)
+            @foreach ($folders[$key] ?? [] as $file => $icon)
                 <a class="{{ $row }} {{ $rowState(request()->routeIs($key . '.' . $file)) }} pl-8" href="{{ route($key . '.' . $file) }}">
-                    {!! $mdi($page['icon'], $folderColors[$key], 16) !!} {{ $page['name'] }}
+                    {!! $mdi($icon, $folderColors[$key], 16) !!} {{ $file }}.md
                 </a>
             @endforeach
         @endforeach
