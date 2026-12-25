@@ -107,6 +107,11 @@ class GenerateResponsiveImages extends Command
             return;
         }
 
+        if ($this->isAnimatedGif($media->mime_type, $originalPath)) {
+            $this->info("Keeping only the original, webp copies would lose the animation: {$media->filename}");
+            return;
+        }
+
         if (! $this->fitsInMemory($originalPath)) {
             $this->error("Too large to resize in the memory PHP allows: {$originalPath}");
             return;
@@ -115,9 +120,10 @@ class GenerateResponsiveImages extends Command
         try {
             // Load the image
             $image = Image::fromFile($originalPath);
+            $image->paletteToTrueColor();
 
             // Generate responsive images
-            foreach ($this->sizes as $size => $width) {
+            foreach (array_reverse($this->sizes) as $size => $width) {
                 $this->generateResponsiveImage($media, $image, $size, $width);
             }
 
@@ -136,11 +142,8 @@ class GenerateResponsiveImages extends Command
      */
     private function generateResponsiveImage(BlogMedia $media, $image, $size, $width)
     {
-        // Create a clone of the image to avoid modifying the original
-        $resizedImage = clone $image;
-
         // Resize the image, maintaining aspect ratio
-        $resizedImage->resize($width, null, Image::ShrinkOnly);
+        $image->resize($width, null, Image::ShrinkOnly);
 
         // Generate filename for the responsive image
         $filename = pathinfo($media->filename, PATHINFO_FILENAME) . "_{$size}.webp";
@@ -154,7 +157,7 @@ class GenerateResponsiveImages extends Command
         }
 
         // Save as webp
-        $resizedImage->save($fullPath, 80);
+        $image->save($fullPath, 80);
 
         // Update the media record with the new path
         $columnName = "path_{$size}_webp";
@@ -243,12 +246,19 @@ class GenerateResponsiveImages extends Command
 
     private function fitsInMemory(string $path): bool
     {
-        [$width, $height] = @getimagesize($path) ?: [0, 0];
+        [$width, $height, $type] = @getimagesize($path) ?: [0, 0, null];
         $limit = ini_parse_quantity(ini_get('memory_limit'));
-        $decodedCopiesHeldAtOnce = 2;
+        $decodedCopiesHeldAtOnce = $type === IMAGETYPE_JPEG ? 1 : 2;
         $bytesPerPixel = 5;
 
         return $limit < 0 || $width * $height * $bytesPerPixel * $decodedCopiesHeldAtOnce < $limit - memory_get_usage();
+    }
+
+    private function isAnimatedGif(?string $mimeType, string $path): bool
+    {
+        $startOfFrame = '/\x21\xF9\x04.{4}\x00[\x2C\x21]/s';
+
+        return $mimeType === 'image/gif' && preg_match_all($startOfFrame, file_get_contents($path)) > 1;
     }
 
     /**
