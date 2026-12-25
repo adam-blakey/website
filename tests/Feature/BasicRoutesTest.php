@@ -136,3 +136,7 @@ it('links the software page to the full timeline', function () {
 
     expect((string) $main)->toContain('href="' . route('about.timeline') . '"');
 });
+
+it('puts the timeline before awards on the about page', function () {
+    $this->get('/about')->assertSeeInOrder(['Recent-ish timeline', 'Latest award', 'Publications']);
+});
