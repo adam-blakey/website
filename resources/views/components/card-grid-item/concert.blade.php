@@ -75,7 +75,7 @@
             @endif
             @unless (request()->routeIs('interests.music'))
                 <p class="text-sm text-gray-500 mt-2">
-                    {!! $mdi('music', 'inline mr-1', 16) !!} <x-a view="interests.music">View all concerts</x-a>
+                    {!! $mdi('music', 'inline mr-1', 16) !!} <x-a href="{{ route('interests.music') }}#upcoming-concerts">View all concerts</x-a>
                 </p>
             @endunless
         </div>

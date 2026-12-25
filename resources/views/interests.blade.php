@@ -23,7 +23,7 @@
                 <x-a view="interests.scouts" :noUnderline="true" class="block">
                     <x-img src="resources/img/scouts-group.jpg" sizes="(min-width: 1024px) 33vw, 100vw" caption="Photo of Adam smiling at a Scout awards ceremony" class="rounded-lg mb-3 w-full aspect-video object-cover" />
                 </x-a>
-                <div class="mb-2">I've been volunteering with Scouts since 2016 through various different roles. Scouting has given me so many amazing experiences throughout my life.
+                <div class="mb-2">I've been volunteering with Scouts since 2015 through various different roles. Scouting has given me so many amazing experiences throughout my life.
                 </div>
                 <x-a view="interests.scouts" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:outline-none focus:ring-gray-100 focus:text-blue-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700" :nounderline="true">
                     Overview of my time in Scouting
