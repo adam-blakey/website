@@ -24,9 +24,10 @@ My personal website, styled like a code editor: pages are "files" in a project t
 
 - **Blog** imported from WordPress, with categories, tags, responsive images and embedded video.
 - **Now playing** from Spotify, falling back to Last.fm or ListenBrainz when Spotify isn't playing, and **programming time** from Wakapi.
-- **Upcoming concerts**, awards and talks.
+- **Upcoming concerts**, career timeline, publications, awards and talks.
 - **Contact form** with reCAPTCHA v3, rate limiting and confirmation emails.
 - **Markdown editor** (CodeMirror) at `/editor`.
+- **Dashboard** at `/dashboard` for visitor counts, posts, concerts and scheduled task runs.
 - Sitemap at `/sitemap.xml`.
 
 ## Running locally
@@ -45,7 +46,9 @@ npm run build
 php artisan serve
 ```
 
-Set `LARAVEL_CLOUDFLARE_ENABLED=false` in `.env` if the machine can't reach Cloudflare's IP list. API keys for Spotify, Last.fm, ListenBrainz, Wakapi and the WordPress import go in `.env`; see `.env.example`.
+Set `LARAVEL_CLOUDFLARE_ENABLED=false` in `.env` if the machine can't reach Cloudflare's IP list. API keys for Spotify, Last.fm, ListenBrainz, Wakapi and the WordPress import go in `.env`; see `.env.example`. `GOATCOUNTER_CODE` turns on GoatCounter visitor counts.
+
+To sign in to the dashboard, create a login with `php artisan app:create-admin you@example.com`. Run it again to reset the password.
 
 Logs go to `storage/logs` and, with `LOG_STACK=single,nightwatch`, to Nightwatch. Errors and warnings that commands print are logged too, since the scheduler discards command output.
 
