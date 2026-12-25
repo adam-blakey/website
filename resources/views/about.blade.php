@@ -6,18 +6,26 @@
             <div class="flex flex-col md:flex-row gap-6">
                 <x-img src="resources/img/about-portrait.jpg" sizes="(min-width: 768px) 256px, 192px" caption="Photo of Adam looking out over the Scottish/English border" class="h-48 w-48 md:h-64 md:w-64 max-w-none rounded-lg shadow-lg object-cover" />
                 <div>
-                    <div class="mb-2">Hi there, I'm Adam 👋</div>
                     <div class="mb-2">
-                        💼 I'm a Software Engineer at Capital One, mostly working on our backend Java services for customer offers. Before that, I worked at Savoy Systems on projects ranging from data visualisation and automated testing, all the way to a larger project where we were porting a legacy application to a new language. I also introduced Git and GitHub as a way to project manage our work more effectively.
+                        Hi there, I'm Adam 👋 I work at Capital One in our Site Reliability Engineering team, supporting the backend Java services on AWS that power our journey for new customers. I'm someone who has a real focus on reliable and well-protected software, which is especially important in our current era (where there seems to be a serious vulnerability in the news every other day).
                     </div>
                     <div class="mb-2">
-                        🧑‍🔬 In 2024, I completed Mathematics PhD at the University of Nottingham, where I developed scientific software to simulate blood flow and nutrient transport within the human placenta.
+                        💼 Before Capital One, I was a full-stack developer at Savoy Systems, who make ticketing software for cinemas and theatres. My work there was mostly around improving customer and developer experience: I produced data visualisation tools for customers to explore their own data, and introduced project management tooling for developers around our source code. I also had a large input on a modernisation project, porting our source code from Delphi to C# (Blazor).
                     </div>
                     <div class="mb-2">
-                        🧑‍💻 Most of what I do is develop software, and I predominantly create websites and bespoke software in PHP/SQL/JS/HTML/CSS in my spare time. I have the most experience with the interesting cocktail of C#, Delphi, Fortran, Java, PHP, and Python. I also have experience teaching a first-year undergraduate Python course at the University of Nottingham, as well as mentoring newbies in tech and giving tech talks.
+                        🧑‍🔬 In 2024, I completed a Mathematics PhD at the University of Nottingham, where I built scientific software to simulate blood flow and nutrient transport within the human placenta. The work has been published in <x-a href="https://doi.org/10.1002/mrm.30379">Magnetic Resonance in Medicine</x-a> and <x-a href="https://doi.org/10.1371/journal.pcbi.1013965">PLOS Computational Biology</x-a>, and my talk on the work won best talk at the British Mathematical Colloquium.
                     </div>
                     <div class="mb-2">
-                        ✅ I have spent many years as a trustee of 3 local charities, served on committees of 3 more organisations, and still volunteer every week with Scouts since 2015. I also provide website and technical support to several local organisations (such as <x-a href="https://2ndbeeston.org.uk">2nd Beeston</x-a>, <x-a href="https://swnotts-scouts.org.uk">SW Notts Scouts</x-a>, and <x-a href="https://nsw.org.uk">Nottingham Symphonic Winds</x-a>).
+                        🧑‍💻 My main languages are the interesting cocktail of Java, C#, Delphi, Fortran, PHP, and Python. In my spare time, I build websites and bespoke tools in PHP (usually Laravel), including <x-a href="https://readererer.blakey.family">Readererer</x-a>: an attendance diary web app that local music groups use every day.
+                    </div>
+                    <div class="mb-2">
+                        🎤 I'm passionate about mentoring others in tech and the resurgence of the tech community in Nottingham. I taught on Nottingham's first-year Python course (winning a <x-a view="about.awards">PGR Demonstrator Award</x-a>), you'll see me as a regular at tech meetups, and I'm one of the maintainers for <x-a href="https://nottingham.digital">nottingham.digital</x-a>.
+                    </div>
+                    <div class="mb-2">
+                        ✅ Outside work, I've been a trustee of three local charities and served on the committees of three more. As a tech-minded fella, I look after the websites for several local organisations (such as <x-a href="https://2ndbeeston.org.uk">2nd Beeston</x-a>, <x-a href="https://swnotts-scouts.org.uk">SW Notts Scouts</x-a>, and <x-a href="https://nsw.org.uk">Nottingham Symphonic Winds</x-a>). I've volunteered with the <x-a view="interests.scouts">Scouts</x-a> every week since 2015 and am most recently the Group Lead Volunteer at 2nd Beeston Sea Scouts.
+                    </div>
+                    <div class="mb-2">
+                        🎵 I'm also a keen <x-a view="interests.music">clarinettist</x-a>, playing in multiple ensembles in Nottingham.
                     </div>
                 </div>
             </div>
