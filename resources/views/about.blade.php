@@ -17,7 +17,7 @@
                         🧑‍💻 Most of what I do is develop software, and I predominantly create websites and bespoke software in PHP/SQL/JS/HTML/CSS in my spare time. I have the most experience with the interesting cocktail of C#, Delphi, Fortran, Java, PHP, and Python. I also have experience teaching a first-year undergraduate Python course at the University of Nottingham, as well as mentoring newbies in tech and giving tech talks.
                     </div>
                     <div class="mb-2">
-                        ✅ I have spent many years as a trustee of 3 local charities, served on committees of 3 more organisations, and still volunteer every week with Scouts since 2015. I also provide website and technical support to several local organisations (such as <x-a href="https://2ndbeeston.org.uk">2nd Beeston</x-a>, <x-a href="https://swnott-scouts.org.uk">SW Notts Scouts</x-a>, and <x-a href="https://nsw.org.uk">Nottingham Symphonic Winds</x-a>).
+                        ✅ I have spent many years as a trustee of 3 local charities, served on committees of 3 more organisations, and still volunteer every week with Scouts since 2015. I also provide website and technical support to several local organisations (such as <x-a href="https://2ndbeeston.org.uk">2nd Beeston</x-a>, <x-a href="https://swnotts-scouts.org.uk">SW Notts Scouts</x-a>, and <x-a href="https://nsw.org.uk">Nottingham Symphonic Winds</x-a>).
                     </div>
                 </div>
             </div>

@@ -37,7 +37,7 @@
                     <p class="mb-2">I'm currently a Software Engineer at Capital One, where I'm working in one of the Site Reliability Engineer teams (SRE) as of October 2026. We look after the services that support new customer applications.</p>
                     <p class="mb-2">Before starting in this team, I worked in another team working on our Java microservices that manage Balance Transfers and Credit Limit Increases, as well as updates to our mobile apps (predominantly Swift on iOS).</p>
                 </div>
-                <x-a view="about" :class="$buttonClass" :noUnderline="true">
+                <x-a view="about.timeline" :class="$buttonClass" :noUnderline="true">
                     See my full timeline
                     {!! $mdi('arrow-right', 'pl-1') !!}
                 </x-a>

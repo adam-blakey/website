@@ -121,3 +121,18 @@ it('gives each page its own title', function (string $path, string $title) {
 it('puts upcoming concerts first on the music page', function () {
     $this->get('/interests/music')->assertSeeInOrder(['id="upcoming-concerts"', 'My musical background'], false);
 });
+
+it('links the page heading to the section it names', function (string $tab, string $path) {
+    View::share('layoutActiveTab', $tab);
+    $this->get($path)->assertSee('href="' . url($path) . '"><span class="font-mono font-medium text-keyword">##</span>', false);
+})->with([
+    ['blog', '/blog'],
+    ['about', '/about'],
+    ['editor', '/editor'],
+]);
+
+it('links the software page to the full timeline', function () {
+    $main = str($this->get('/interests/software')->getContent())->between('<main', '</main>');
+
+    expect((string) $main)->toContain('href="' . route('about.timeline') . '"');
+});
