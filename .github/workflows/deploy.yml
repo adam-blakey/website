@@ -58,6 +58,18 @@ jobs:
             resources/img/sizes
           include-hidden-files: true
 
+  deploy_check_for_dependabot:
+    name: deploy (${{ matrix.domain }})
+    if: ${{ github.actor == 'dependabot[bot]' }}
+    needs: build_and_test
+    runs-on: ubuntu-24.04
+    permissions: {}
+    strategy:
+      matrix:
+        domain: [laravel.blakey.family]
+    steps:
+      - run: echo 'Dependabot pull requests are not deployed to staging.'
+
   deploy:
     if: ${{ github.actor != 'dependabot[bot]' }}
     needs: build_and_test
