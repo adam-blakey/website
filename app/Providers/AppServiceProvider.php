@@ -12,8 +12,12 @@ use App\Models\Talk;
 use App\Models\TimelineEntry;
 use App\Models\TopMenuEntry;
 use App\Models\TopMenuSubEntry;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Fortify;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Fortify::loginView('dashboard.login');
+        Fortify::twoFactorChallengeView('dashboard.two-factor-challenge');
+        Fortify::confirmPasswordView('dashboard.confirm-password');
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+
         $tabEntries = [
             'welcome' => new TabNavLink(['name' => 'Welcome', 'path' => 'welcome', 'icon' => 'home', 'color' => 'text-blue-400']),
             'about' => new TabNavLink(['name' => 'About me', 'path' => 'about', 'icon' => 'account', 'color' => 'text-violet-400']),

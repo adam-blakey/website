@@ -11,6 +11,7 @@
         "php": "^8.5",
         "ezyang/htmlpurifier": "^4.19",
         "josiasmontag/laravel-recaptchav3": "^1.0",
+        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.0",
         "laravel/nightwatch": "^1.30",
         "laravel/tinker": "^3.0",

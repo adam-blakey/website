@@ -1,0 +1,6 @@
+{
+    "recovery-codes-generated": "New recovery codes created. The old ones no longer work.",
+    "two-factor-authentication-confirmed": "Two-factor authentication is on. Save your recovery codes somewhere safe.",
+    "two-factor-authentication-disabled": "Two-factor authentication is off.",
+    "two-factor-authentication-enabled": "Scan the QR code, then enter a code from your app to finish."
+}

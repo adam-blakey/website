@@ -49,7 +49,7 @@ it('throttles contact form submissions', function () {
 });
 
 it('keeps the hourly contact limit when the visitor also requests the dashboard', function () {
-    $this->get('/dashboard')->assertUnauthorized();
+    $this->actingAs((new App\Models\User)->forceFill(['id' => 1]))->get('/dashboard/schedule')->assertOk();
     foreach (range(1, 4) as $attempt) {
         $this->post('/contact', [])->assertRedirect();
     }

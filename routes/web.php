@@ -66,9 +66,10 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 // Editor routes
 Route::get('/editor', [EditorController::class, 'show'])->name('editor.show');
 
-Route::prefix('dashboard')->name('dashboard.')->middleware(['auth.basic', 'throttle:30,1'])->group(function () {
+Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'throttle:30,1'])->group(function () {
     Route::get('/', Dashboard\OverviewController::class)->name('overview');
     Route::get('/schedule', Dashboard\ScheduleController::class)->name('schedule');
+    Route::view('/two-factor', 'dashboard.two-factor')->middleware('password.confirm')->name('two-factor');
     Route::resource('posts', Dashboard\PostController::class)->except('show');
     Route::resource('concerts', Dashboard\ConcertController::class)->except('show');
 });
