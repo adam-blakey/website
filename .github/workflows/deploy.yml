@@ -58,64 +58,25 @@ jobs:
             resources/img/sizes
           include-hidden-files: true
 
-  deploy_check_for_dependabot:
-    name: deploy (${{ matrix.domain }})
-    if: ${{ github.actor == 'dependabot[bot]' }}
+  deploy_staging:
+    name: deploy (laravel.blakey.family)
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     needs: build_and_test
     runs-on: ubuntu-24.04
-    permissions: {}
-    strategy:
-      matrix:
-        domain: [laravel.blakey.family]
-    steps:
-      - run: echo 'Dependabot pull requests are not deployed to staging.'
-
-  deploy:
-    needs: build_and_test
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: write
-      contents: write
-    strategy:
-      max-parallel: 1 # staging first; a failure there skips production
-      matrix:
-        domain:
-          - ${{ vars.STAGING_DOMAIN }}
-          - ${{ vars.PROD_DOMAIN }}
-        exclude:
-          - domain: ${{ github.ref != 'refs/heads/main' && vars.PROD_DOMAIN || '' }}
-    concurrency: deploy-${{ github.event.pull_request.user.login != 'dependabot[bot]' && matrix.domain || github.run_id }}
+    concurrency: deploy-${{ vars.STAGING_DOMAIN }}
     environment:
-      name: ${{ matrix.domain == vars.PROD_DOMAIN && 'production' || 'staging' }}
-      url: https://${{ matrix.domain }}
-      deployment: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
+      name: staging
+      url: https://${{ vars.STAGING_DOMAIN }}
     env:
+      DOMAIN: ${{ vars.STAGING_DOMAIN }}
       SSH: ssh -i ~/.ssh/deploy -p ${{ vars.DEPLOY_SSH_PORT }} -o StrictHostKeyChecking=yes
       HOST: ${{ vars.DEPLOY_SSH_USER }}@${{ vars.DEPLOY_SSH_HOST }}
     steps:
-      - name: Cancel if a newer run is on its way
-        if: matrix.domain == vars.PROD_DOMAIN
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          newer=$(gh run list --workflow deploy.yml --branch main --json databaseId,status --jq 'map(select(.databaseId > ${{ github.run_id }} and .status != "completed")) | length')
-          if [ "$newer" -gt 0 ]; then
-            gh run cancel ${{ github.run_id }}
-            sleep 300
-          fi
-      - id: version
-        if: matrix.domain == vars.PROD_DOMAIN
-        uses: mathieudutour/github-tag-action@v7
-        with:
-          github_token: ${{ github.token }}
-          default_bump: ${{ github.event_name == 'schedule' && 'false' || 'minor' }}
-          dry_run: true
-      - uses: actions/download-artifact@v8
-        if: github.event.pull_request.user.login != 'dependabot[bot]'
+      - &download_build
+        uses: actions/download-artifact@v8
         with:
           name: build
-      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+      - &configure_ssh
         env:
           PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
@@ -125,17 +86,17 @@ jobs:
           printf '%s\n' "$PRIVATE_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - if: github.event.pull_request.user.login != 'dependabot[bot]'
-        run: rsync -rltz --delete -e "$SSH" vendor public/build resources/img/sizes --relative "$HOST:domains/${{ matrix.domain }}/"
-      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+      - &sync_build
+        run: rsync -rltz --delete -e "$SSH" vendor public/build resources/img/sizes --relative "$HOST:domains/${{ env.DOMAIN }}/"
+      - &release_code
         run: |
           $SSH $HOST bash -es <<'EOF'
             set -e
-            cd domains/${{ matrix.domain }}
+            cd domains/${{ env.DOMAIN }}
             export GIT_SSH_COMMAND="ssh -i ~/.ssh/${{ vars.DEPLOY_GIT_KEY }} -o IdentitiesOnly=yes"
             git fetch --tags --force origin ${{ github.sha }}
             git reset --hard FETCH_HEAD
-            if [ '${{ matrix.domain }}' = '${{ vars.PROD_DOMAIN }}' ]; then
+            if [ '${{ env.DOMAIN }}' = '${{ vars.PROD_DOMAIN }}' ]; then
               echo '${{ steps.version.outputs.new_tag || steps.version.outputs.previous_tag }}' > VERSION
             else
               echo "$(git describe --tags --always)${{ github.event.pull_request.number && format('+pr{0}', github.event.pull_request.number) || '' }}" > VERSION
@@ -149,13 +110,50 @@ jobs:
             php artisan cloudflare:reload
             php artisan queue:restart
           EOF
-      - name: Warm Cloudflare cache
-        if: matrix.domain == vars.PROD_DOMAIN
+
+  deploy_production:
+    name: deploy (adam.blakey.family)
+    if: github.ref == 'refs/heads/main'
+    needs: deploy_staging
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: write
+    concurrency: deploy-${{ vars.PROD_DOMAIN }}
+    environment:
+      name: production
+      url: https://${{ vars.PROD_DOMAIN }}
+    env:
+      DOMAIN: ${{ vars.PROD_DOMAIN }}
+      SSH: ssh -i ~/.ssh/deploy -p ${{ vars.DEPLOY_SSH_PORT }} -o StrictHostKeyChecking=yes
+      HOST: ${{ vars.DEPLOY_SSH_USER }}@${{ vars.DEPLOY_SSH_HOST }}
+    steps:
+      - name: Cancel if a newer run is on its way
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          for f in public/build/assets/* $($SSH $HOST "cd domains/${{ matrix.domain }} && find public/storage/blog-media -type f ! -name '*.mp4'"); do
-            curl -fsS --retry 2 -o /dev/null -w '%{http_code} %header{cf-cache-status} %{url}\n' "https://${{ matrix.domain }}/${f#public/}"
+          newer=$(gh run list --workflow deploy.yml --branch main --json databaseId,status --jq 'map(select(.databaseId > ${{ github.run_id }} and .status != "completed")) | length')
+          if [ "$newer" -gt 0 ]; then
+            gh run cancel ${{ github.run_id }}
+            sleep 300
+          fi
+      - id: version
+        uses: mathieudutour/github-tag-action@v7
+        with:
+          github_token: ${{ github.token }}
+          default_bump: ${{ github.event_name == 'schedule' && 'false' || 'minor' }}
+          dry_run: true
+      - *download_build
+      - *configure_ssh
+      - *sync_build
+      - *release_code
+      - name: Warm Cloudflare cache
+        run: |
+          for f in public/build/assets/* $($SSH $HOST "cd domains/${{ env.DOMAIN }} && find public/storage/blog-media -type f ! -name '*.mp4'"); do
+            curl -fsS --retry 2 -o /dev/null -w '%{http_code} %header{cf-cache-status} %{url}\n' "https://${{ env.DOMAIN }}/${f#public/}"
           done
-      - if: matrix.domain == vars.PROD_DOMAIN && steps.version.outputs.new_tag
+      - if: steps.version.outputs.new_tag
         uses: softprops/action-gh-release@v3.1.0
         with:
           tag_name: ${{ steps.version.outputs.new_tag || steps.version.outputs.previous_tag }}
