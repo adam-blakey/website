@@ -13,7 +13,7 @@ beforeEach(function () {
     Carbon::setTestNow('2026-10-30 12:00:00');
 });
 
-function blackwoodEventPage(string $date, string $times): string
+function blackwoodEventPage(string $date, string $times, string $venue = "St George\\'s Church"): string
 {
     return <<<HTML
         <script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","datePublished":"2026-01-01T09:00:00+00:00"}]}</script>
@@ -28,7 +28,7 @@ function blackwoodEventPage(string $date, string $times): string
             {
                 "@type": "Place",
 
-                "name": "St George\'s Church",
+                "name": "{$venue}",
                 "address": "14 Church Ln, Ticknall, Derby DE73 7JU"
             }
         }</script>
@@ -177,6 +177,28 @@ it('shows the time as TBC when a Blackwood page gives no time', function () {
         ->and($blackwood->end_datetime)->toBeNull()
         ->and($blackwood->formatted_time_range)->toBe('Time TBC');
 });
+
+it('looks past a blank Blackwood venue name', function (string $venue, string $content, string $location) {
+    Http::fake([
+        'blackwoodclarinets.co.uk/wp-json/*' => Http::response([[
+            'id' => 1,
+            'slug' => 'speakeasy',
+            'link' => 'https://blackwoodclarinets.co.uk/events/speakeasy/',
+            'title' => ['rendered' => 'Speakeasy'],
+            'content' => ['rendered' => $content],
+        ]]),
+        'blackwoodclarinets.co.uk/events/speakeasy/' => Http::response(blackwoodEventPage('2026-11-21', '', $venue)),
+        'cirrusquartet.uk/*' => Http::response(['events' => []]),
+    ]);
+
+    Artisan::call('concerts:import');
+
+    expect(Concert::firstWhere('external_id', 'blackwood_1')->location)->toBe($location);
+})->with([
+    'empty' => ['', '<p>Venue to be confirmed</p>', 'TBA'],
+    'whitespace' => [' ', '<p>Venue to be confirmed</p>', 'TBA'],
+    'venue in the description' => ['', '<p>📍 <strong>Village Hall</strong></p>', 'Village Hall'],
+]);
 
 it('links concert cards to the event and the group, in 24-hour time', function () {
     $this->withoutVite();

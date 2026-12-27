@@ -121,7 +121,7 @@ class ImportConcerts extends Command
             'description' => $this->cleanHtmlContent($content),
             'start_datetime' => $startDate,
             'end_datetime' => $endDate,
-            'location' => $schema['location']['name'] ?? $this->extractLocationFromBlackwoodContent($content),
+            'location' => trim($schema['location']['name'] ?? '') ?: $this->extractLocationFromBlackwoodContent($content),
             'address' => $schema['location']['address'] ?? null,
             'poster_url' => $this->extractPosterUrlFromBlackwood($event),
             'ticket_url' => $this->extractTicketUrlFromBlackwoodContent($content) ?? $schema['offers']['url'] ?? null,
