@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AdminContact;
+use App\Mail\ContactConfirmation;
 use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
@@ -27,8 +30,10 @@ class ContactController extends Controller
             'email' => $validated['email'],
             'message' => $validated['message'],
             'ip_address' => $request->ip(),
-            'confirmation_sent' => false,
         ]);
+
+        Mail::queue(new AdminContact($contact));
+        Mail::queue(new ContactConfirmation($contact));
 
         Log::info('Contact form submitted', ['contact_id' => $contact->id]);
 

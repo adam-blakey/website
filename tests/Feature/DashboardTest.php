@@ -94,7 +94,7 @@ it('lists every scheduled task with its latest failure', function () {
 
     $this->actingAs(admin())->get('/dashboard/schedule')
         ->assertOk()
-        ->assertSee(['app:send-contact-confirmation-emails', 'cloudflare:reload', 'Never run', 'Failed', 'Last.fm is down']);
+        ->assertSee(['queue:work', 'cloudflare:reload', 'Never run', 'Failed', 'Last.fm is down']);
 });
 
 it('creates a post written on the site', function () {

@@ -9,7 +9,7 @@ $recorded = fn (string $command) => Schedule::command($command, ['--no-ansi'])
     ->onSuccess(fn () => ScheduleRuns::record($command, true, ''))
     ->onFailureWithOutput(fn (Stringable $output) => ScheduleRuns::record($command, false, $output->trim()));
 
-$recorded('app:send-contact-confirmation-emails')->everyMinute();
+$recorded('queue:work --stop-when-empty --tries=3 --backoff=60')->everyMinute();
 $recorded('music:fetch')->everyMinute();
 $recorded('programming-time:fetch')->everyMinute();
 

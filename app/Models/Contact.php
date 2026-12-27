@@ -11,6 +11,5 @@ class Contact extends Model
         'email',
         'message',
         'ip_address',
-        'confirmation_sent'
     ];
 }

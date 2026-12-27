@@ -58,9 +58,11 @@ Logs go to `storage/logs` and, with `LOG_STACK=single,nightwatch`, to Nightwatch
 
 | Command | Runs |
 | --- | --- |
-| `music:fetch`, `programming-time:fetch`, `app:send-contact-confirmation-emails` | every minute |
+| `music:fetch`, `programming-time:fetch`, `queue:work` | every minute |
 | `blog:import-wordpress`, `blog:generate-responsive-images`, `concerts:import`, `music:clear-old` | hourly |
 | `cloudflare:reload` | daily |
+
+`queue:work` sends queued emails, so `QUEUE_CONNECTION` must be `database`. It tries each email three times, then moves it to the `failed_jobs` table; `php artisan queue:retry all` sends those again.
 
 ### Spotify now playing
 
