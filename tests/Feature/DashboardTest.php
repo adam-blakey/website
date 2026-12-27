@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
+use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {
     config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
@@ -19,6 +21,20 @@ beforeEach(function () {
 function admin(): User
 {
     return User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'correct-horse-battery']);
+}
+
+function adminWithTwoFactor(): User
+{
+    $admin = admin();
+    app(EnableTwoFactorAuthentication::class)($admin);
+    $admin->forceFill(['two_factor_confirmed_at' => now()])->save();
+
+    return $admin;
+}
+
+function currentCode(User $user): string
+{
+    return app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
 }
 
 function createAdmin(string $password): int
@@ -45,16 +61,144 @@ function importedConcert(array $attributes = []): Concert
 }
 
 it('asks for a login on every dashboard page', function (string $path) {
-    $this->get($path)->assertUnauthorized()->assertHeader('WWW-Authenticate', 'Basic');
-})->with(['/dashboard', '/dashboard/schedule', '/dashboard/posts', '/dashboard/posts/create', '/dashboard/concerts', '/dashboard/concerts/create']);
+    $this->get($path)->assertRedirect('/dashboard/login')->assertHeaderMissing('WWW-Authenticate');
+})->with(['/dashboard/two-factor', '/dashboard', '/dashboard/schedule', '/dashboard/posts', '/dashboard/posts/create', '/dashboard/concerts', '/dashboard/concerts/create']);
 
 it('logs in with a dashboard user created on the command line', function () {
     expect(createAdmin('correct-horse-battery'))->toBe(0);
-    Http::fake(['example.goatcounter.com/*' => Http::response(status: 404)]);
 
-    $this->withHeader('Authorization', 'Basic ' . base64_encode('admin@example.test:correct-horse-battery'))
-        ->get('/dashboard')
-        ->assertOk();
+    $this->get('/dashboard/posts');
+    $this->post('/dashboard/login', ['email' => 'admin@example.test', 'password' => 'correct-horse-battery'])
+        ->assertRedirect('/dashboard/posts');
+
+    $this->assertAuthenticated();
+});
+
+it('does not accept basic auth', function () {
+    admin();
+
+    $this->withBasicAuth('admin@example.test', 'correct-horse-battery')->get('/dashboard')->assertRedirect('/dashboard/login');
+
+    $this->assertGuest();
+});
+
+it('limits wrong passwords', function () {
+    admin();
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/dashboard/login', ['email' => 'admin@example.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
+    }
+
+    $this->post('/dashboard/login', ['email' => 'admin@example.test', 'password' => 'correct-horse-battery']);
+
+    $this->assertGuest();
+});
+
+it('shows the login pages', function () {
+    $this->get('/dashboard/login')->assertOk()->assertSee('name="password"', false)->assertDontSee('Log out');
+    $this->get('/dashboard/two-factor-challenge')->assertRedirect('/dashboard/login');
+
+    $this->post('/dashboard/login', ['email' => adminWithTwoFactor()->email, 'password' => 'correct-horse-battery']);
+    $this->get('/dashboard/two-factor-challenge')->assertOk()->assertSee('name="code"', false);
+});
+
+it('only offers login and two-factor routes', function (string $path) {
+    $this->get($path)->assertNotFound();
+})->with(['/dashboard/register', '/dashboard/forgot-password', '/dashboard/passkeys/login/options']);
+
+it('asks for a code before logging in with two-factor on', function () {
+    $admin = adminWithTwoFactor();
+
+    $this->post('/dashboard/login', ['email' => $admin->email, 'password' => 'correct-horse-battery'])
+        ->assertRedirect('/dashboard/two-factor-challenge');
+    $this->assertGuest();
+    $this->get('/dashboard/posts')->assertRedirect('/dashboard/login');
+
+    $this->post('/dashboard/two-factor-challenge', ['code' => 'wrong'])->assertSessionHasErrors('code');
+    $this->assertGuest();
+
+    $this->post('/dashboard/two-factor-challenge', ['code' => currentCode($admin)])->assertRedirect('/dashboard/posts');
+    $this->assertAuthenticatedAs($admin);
+});
+
+it('limits wrong codes from any address', function () {
+    $admin = adminWithTwoFactor();
+    $this->post('/dashboard/login', ['email' => $admin->email, 'password' => 'correct-horse-battery']);
+    foreach (range(1, 5) as $attempt) {
+        $this->withServerVariables(['REMOTE_ADDR' => "192.0.2.{$attempt}"])
+            ->post('/dashboard/two-factor-challenge', ['code' => 'wrong'])
+            ->assertSessionHasErrors('code');
+    }
+
+    $this->post('/dashboard/two-factor-challenge', ['code' => currentCode($admin)])->assertTooManyRequests();
+
+    $this->assertGuest();
+});
+
+it('accepts each recovery code once', function () {
+    $admin = adminWithTwoFactor();
+    $credentials = ['email' => $admin->email, 'password' => 'correct-horse-battery'];
+    $recoveryCode = ['recovery_code' => $admin->recoveryCodes()[0]];
+
+    $this->post('/dashboard/login', $credentials);
+    $this->post('/dashboard/two-factor-challenge', $recoveryCode)->assertRedirect('/dashboard');
+    $this->assertAuthenticatedAs($admin);
+
+    $this->post('/dashboard/logout')->assertRedirect('/');
+    $this->assertGuest();
+
+    $this->post('/dashboard/login', $credentials);
+    $this->post('/dashboard/two-factor-challenge', $recoveryCode)->assertSessionHasErrors('recovery_code');
+    $this->assertGuest();
+});
+
+it('sets up two-factor after confirming the password, without locking out an unfinished setup', function () {
+    $admin = admin();
+    $credentials = ['email' => $admin->email, 'password' => 'correct-horse-battery'];
+    $this->post('/dashboard/login', $credentials);
+
+    $this->get('/dashboard/two-factor')->assertRedirect('/dashboard/user/confirm-password');
+    $this->get('/dashboard/user/confirm-password')->assertOk();
+    $this->post('/dashboard/user/two-factor-authentication')->assertRedirect('/dashboard/user/confirm-password');
+    expect($admin->fresh()->two_factor_secret)->toBeNull();
+
+    $this->get('/dashboard/two-factor');
+    $this->post('/dashboard/user/confirm-password', ['password' => 'correct-horse-battery'])->assertRedirect('/dashboard/two-factor');
+    $this->get('/dashboard/two-factor')->assertOk()->assertSee('Set up');
+    $this->post('/dashboard/user/two-factor-authentication')->assertRedirect('/dashboard/two-factor');
+    $this->get('/dashboard/two-factor')
+        ->assertOk()
+        ->assertSee('Scan the QR code')
+        ->assertSee('<svg', false)
+        ->assertSee(decrypt($admin->fresh()->two_factor_secret))
+        ->assertDontSee($admin->fresh()->recoveryCodes()[0]);
+
+    $this->followingRedirects()
+        ->post('/dashboard/user/confirmed-two-factor-authentication', ['code' => 'wrong'])
+        ->assertSee('code was invalid');
+    $this->post('/dashboard/logout');
+    $this->post('/dashboard/login', $credentials);
+    $this->assertAuthenticatedAs($admin);
+
+    $this->post('/dashboard/user/confirm-password', ['password' => 'correct-horse-battery']);
+    $this->followingRedirects()
+        ->from('/dashboard/two-factor')
+        ->post('/dashboard/user/confirmed-two-factor-authentication', ['code' => currentCode($admin->fresh())])
+        ->assertSee($admin->fresh()->recoveryCodes()[0]);
+    expect($admin->fresh()->hasEnabledTwoFactorAuthentication())->toBeTrue();
+
+    $this->followingRedirects()
+        ->delete('/dashboard/user/two-factor-authentication')
+        ->assertSee('Two-factor authentication is off.');
+    expect($admin->fresh()->two_factor_secret)->toBeNull();
+});
+
+it('can confirm the password after browsing several dashboard pages', function () {
+    $this->actingAs(admin());
+    foreach (range(1, 8) as $visit) {
+        $this->get('/dashboard/schedule')->assertOk();
+    }
+
+    $this->post('/dashboard/user/confirm-password', ['password' => 'correct-horse-battery'])->assertSessionHasNoErrors()->assertRedirect();
 });
 
 it('refuses a short dashboard password', function () {

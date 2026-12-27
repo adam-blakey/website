@@ -16,29 +16,40 @@
     <div class="page">
         <header class="navbar navbar-expand-sm d-print-none">
             <div class="container-xl">
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboard-nav" aria-controls="dashboard-nav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                @auth
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboard-nav" aria-controls="dashboard-nav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                @endauth
                 <a class="navbar-brand pe-0 pe-md-3" href="{{ route('dashboard.overview') }}">Dashboard</a>
                 <div class="navbar-nav flex-row order-md-last">
                     <a class="nav-link" href="{{ route('index') }}">View site</a>
+                    @auth
+                        <form method="POST" action="{{ route('logout') }}" class="d-flex">
+                            @csrf
+                            <button type="submit" class="nav-link">Log out</button>
+                        </form>
+                    @endauth
                 </div>
-                <div class="collapse navbar-collapse" id="dashboard-nav">
-                    <ul class="navbar-nav">
-                        @foreach ([
-                            'dashboard.overview' => ['Overview', 'dashboard.overview'],
-                            'dashboard.posts.index' => ['Posts', 'dashboard.posts.*'],
-                            'dashboard.concerts.index' => ['Concerts', 'dashboard.concerts.*'],
-                            'dashboard.schedule' => ['Schedule', 'dashboard.schedule'],
-                        ] as $route => [$label, $activePattern])
-                            <li @class(['nav-item', 'active' => request()->routeIs($activePattern)])>
-                                <a class="nav-link" href="{{ route($route) }}" @if (request()->routeIs($activePattern)) aria-current="page" @endif>
-                                    <span class="nav-link-title">{{ $label }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
+                @auth
+                    <div class="collapse navbar-collapse" id="dashboard-nav">
+                        <ul class="navbar-nav">
+                            @foreach ([
+                                'dashboard.overview' => ['Overview', 'dashboard.overview'],
+                                'dashboard.posts.index' => ['Posts', 'dashboard.posts.*'],
+                                'dashboard.concerts.index' => ['Concerts', 'dashboard.concerts.*'],
+                                'dashboard.schedule' => ['Schedule', 'dashboard.schedule'],
+                                'dashboard.two-factor' => ['Two-factor', 'dashboard.two-factor'],
+                            ] as $route => [$label, $activePattern])
+                                <li @class(['nav-item', 'active' => request()->routeIs($activePattern)])>
+                                    <a class="nav-link" href="{{ route($route) }}" @if (request()->routeIs($activePattern)) aria-current="page" @endif>
+                                        <span class="nav-link-title">{{ $label }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endauth
             </div>
         </header>
 
@@ -63,7 +74,7 @@
                 <div class="container-xl">
                     @if (session('status'))
                         <div class="alert alert-success alert-dismissible" role="alert">
-                            {{ session('status') }}
+                            {{ __(session('status')) }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif

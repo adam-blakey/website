@@ -50,6 +50,12 @@ Set `LARAVEL_CLOUDFLARE_ENABLED=false` in `.env` if the machine can't reach Clou
 
 To sign in to the dashboard, create a login with `php artisan app:create-admin you@example.com`. Run it again to reset the password.
 
+Turn on two-factor authentication on the dashboard's "Two-factor" page. If you lose both your phone and your recovery codes, turn it off with:
+
+```bash
+php artisan tinker --execute 'app(Laravel\Fortify\Actions\DisableTwoFactorAuthentication::class)(App\Models\User::where("email", "you@example.com")->sole());'
+```
+
 Logs go to `storage/logs` and, with `LOG_STACK=single,nightwatch`, to Nightwatch. Errors and warnings that commands print are logged too, since the scheduler discards command output.
 
 ### Scheduled commands
