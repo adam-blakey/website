@@ -6,6 +6,7 @@ use App\Models\Concert;
 use Carbon\Carbon;
 use App\Console\Command;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class ImportConcerts extends Command
 {
@@ -175,10 +176,17 @@ class ImportConcerts extends Command
         }
 
         $attributes['slug'] = str_replace('_', '-', $externalId) . '-' . $attributes['slug'];
+        $attributes['ticket_url'] = $this->webAddressOrNull($attributes['ticket_url']);
+        $attributes['event_url'] = $this->webAddressOrNull($attributes['event_url']);
 
         $concert = Concert::updateOrCreate(['external_id' => $externalId], $attributes);
 
         $this->info(($concert->wasRecentlyCreated ? 'Imported' : 'Updated') . " {$concert->ensemble} concert: {$concert->name}");
+    }
+
+    private function webAddressOrNull(mixed $url): ?string
+    {
+        return Str::isUrl($url, ['http', 'https']) ? $url : null;
     }
 
     private function getEventSchema(string $html): ?array

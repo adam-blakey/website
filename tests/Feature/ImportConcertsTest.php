@@ -202,3 +202,37 @@ it('links concert cards to the event and the group, in 24-hour time', function (
 
     expect($this->get('/')->assertOk()->getContent())->toMatch('/#upcoming-concerts"[^>]*>\s*View all concerts/');
 });
+
+it('drops imported links that are not web addresses', function () {
+    Http::fake([
+        'blackwoodclarinets.co.uk/wp-json/*' => Http::response([[
+            'id' => 1,
+            'slug' => 'autumn',
+            'link' => 'https://blackwoodclarinets.co.uk/events/autumn/',
+            'title' => ['rendered' => 'Autumn'],
+            'content' => ['rendered' => '<a href="JavaScript:alert(1)">Buy tickets</a>'],
+        ]]),
+        'blackwoodclarinets.co.uk/events/autumn/' => Http::response(blackwoodEventPage('2026-11-21', '7:00 pm - 10:00 pm')),
+        'cirrusquartet.uk/*' => Http::response(['events' => [[
+            'id' => 7,
+            'slug' => 'cirrus-live',
+            'url' => 'javascript:alert(1)',
+            'title' => 'Cirrus Live',
+            'description' => '',
+            'start_date' => '2026-12-01 19:00:00',
+            'end_date' => '2026-12-01 21:00:00',
+            'image' => false,
+            'venue' => [],
+            'website' => 'https://tickets.example/cirrus?a=1&b=2',
+        ]]]),
+    ]);
+
+    Artisan::call('concerts:import');
+
+    $blackwood = Concert::firstWhere('external_id', 'blackwood_1');
+    $cirrus = Concert::firstWhere('external_id', 'cirrus_7');
+    expect($blackwood->ticket_url)->toBeNull()
+        ->and($blackwood->event_url)->toBe('https://blackwoodclarinets.co.uk/events/autumn/')
+        ->and($cirrus->event_url)->toBeNull()
+        ->and($cirrus->ticket_url)->toBe('https://tickets.example/cirrus?a=1&b=2');
+});
