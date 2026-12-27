@@ -13,7 +13,6 @@ $recorded('queue:work --stop-when-empty --tries=3 --backoff=60')->everyMinute();
 $recorded('music:fetch')->everyMinute();
 $recorded('programming-time:fetch')->everyMinute();
 
-$recorded('blog:import-wordpress')->hourly();
 $recorded('blog:generate-responsive-images')->hourly();
 $recorded('concerts:import')->hourly();
 

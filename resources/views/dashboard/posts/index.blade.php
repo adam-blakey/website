@@ -8,7 +8,7 @@
             <div class="empty">
                 <div class="empty-icon">{!! $mdi('post-outline', 'icon', 48) !!}</div>
                 <p class="empty-title">No posts yet</p>
-                <p class="empty-subtitle text-secondary">Write one here, or wait for the next WordPress import.</p>
+                <p class="empty-subtitle text-secondary">Write your first one here.</p>
                 <div class="empty-action">
                     <a href="{{ route('dashboard.posts.create') }}" class="btn btn-primary">New post</a>
                 </div>
@@ -33,7 +33,7 @@
                                 <td>
                                     <div class="btn-list flex-nowrap">
                                         <a href="{{ route('dashboard.posts.edit', $post) }}" class="btn btn-sm">Edit</a>
-                                        <x-dashboard.confirm-delete :action="route('dashboard.posts.destroy', $post)" :name="$post->title" :imported="$post->wordpress_id !== null" />
+                                        <x-dashboard.confirm-delete :action="route('dashboard.posts.destroy', $post)" :name="$post->title" />
                                     </div>
                                 </td>
                             </tr>
