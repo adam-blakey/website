@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 class MusicServiceManager
 {
+    private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
     private Collection $services;
 
     public function __construct()
@@ -46,7 +48,8 @@ class MusicServiceManager
             return null;
         }
 
-        $ext = pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION) ?: 'jpg';
+        $remoteExtension = strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+        $ext = in_array($remoteExtension, self::IMAGE_EXTENSIONS, true) ? $remoteExtension : 'jpg';
         $path = 'album-art/' . sha1($url) . '.' . $ext;
         $disk = Storage::disk('public');
 

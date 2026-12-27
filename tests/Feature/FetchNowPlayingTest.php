@@ -155,3 +155,32 @@ it('uses the refresh token spotify sends back, until a new one is configured', f
 
     expect($sentRefreshTokens)->toBe(['refresh', 'rotated-1', 'pasted-into-env']);
 });
+
+it('only stores album art with an image extension', function (string $artworkFile, string $storedExtension) {
+    config(['music-services.lastfm.enabled' => false]);
+    $artworkUrl = "https://art.example/{$artworkFile}";
+    Http::fake([
+        'accounts.spotify.com/*' => Http::response(['access_token' => 'token', 'expires_in' => 3600]),
+        'api.spotify.com/*' => Http::response([
+            'is_playing' => true,
+            'currently_playing_type' => 'track',
+            'item' => [
+                'name' => 'Song',
+                'artists' => [['name' => 'Artist']],
+                'album' => ['name' => 'Album', 'images' => [['url' => $artworkUrl]]],
+            ],
+        ]),
+        'art.example/*' => Http::response('<?php echo 1;', 200, ['Content-Type' => 'image/png']),
+    ]);
+
+    Artisan::call('music:fetch');
+
+    expect(Storage::disk('public')->files('album-art'))->toBe(['album-art/' . sha1($artworkUrl) . '.' . $storedExtension]);
+})->with([
+    'png' => ['cover.png', 'png'],
+    'upper case' => ['cover.PNG', 'png'],
+    'none' => ['cover', 'jpg'],
+    'php' => ['cover.php', 'jpg'],
+    'upper case php' => ['cover.PHP', 'jpg'],
+    'svg' => ['cover.svg', 'jpg'],
+]);

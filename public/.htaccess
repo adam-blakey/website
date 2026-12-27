@@ -23,7 +23,7 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    RewriteRule ^storage/.*\.(php\d?|phtml|phar|pht|phps)$ - [F,L]
+    RewriteRule ^storage/.*\.(php\d?|phtml|phar|pht|phps)(/|$) - [F,L,NC]
 
     # Missing hashed assets 404 here, not in Laravel, so the 404 can't be cached with the long Cache-Control
     RewriteCond %{REQUEST_FILENAME} !-f
