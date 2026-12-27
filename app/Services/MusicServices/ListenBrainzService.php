@@ -4,10 +4,15 @@ namespace App\Services\MusicServices;
 
 use App\Contracts\MusicServiceInterface;
 use App\Models\MusicNowPlaying;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class ListenBrainzService implements MusicServiceInterface
 {
+    private const TOLERATED_CONSECUTIVE_FAILURES = 5;
+    private const CONSECUTIVE_FAILURES_CACHE_KEY = 'listenbrainz.consecutive_failures';
+
     private string $token;
     private string $username;
     private string $baseUrl = 'https://api.listenbrainz.org/1/user/';
@@ -189,6 +194,23 @@ class ListenBrainzService implements MusicServiceInterface
     }
 
     public function getRecentTrack(): ?MusicNowPlaying
+    {
+        try {
+            $track = $this->fetchRecentTrack();
+        } catch (ConnectionException $exception) {
+            Cache::add(self::CONSECUTIVE_FAILURES_CACHE_KEY, 0);
+            $consecutiveFailures = Cache::increment(self::CONSECUTIVE_FAILURES_CACHE_KEY);
+            throw_if($consecutiveFailures > self::TOLERATED_CONSECUTIVE_FAILURES, $exception);
+
+            return null;
+        }
+
+        Cache::forget(self::CONSECUTIVE_FAILURES_CACHE_KEY);
+
+        return $track;
+    }
+
+    private function fetchRecentTrack(): ?MusicNowPlaying
     {
         $listen = $this->getRecentListen();
 
