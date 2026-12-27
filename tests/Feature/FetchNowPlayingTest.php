@@ -2,9 +2,11 @@
 
 use App\Models\MusicNowPlaying;
 use App\Services\MusicServices\SpotifyService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -184,3 +186,30 @@ it('only stores album art with an image extension', function (string $artworkFil
     'upper case php' => ['cover.PHP', 'jpg'],
     'svg' => ['cover.svg', 'jpg'],
 ]);
+
+it('only reports listenbrainz being unreachable after five failed checks in a row', function () {
+    config([
+        'music-services.spotify.enabled' => false,
+        'music-services.lastfm.enabled' => false,
+        'music-services.listenbrainz' => ['enabled' => true, 'token' => 'token', 'username' => 'adam'],
+        'cache.default' => 'database',
+        'cache.stores.database.connection' => 'sqlite',
+    ]);
+    Exceptions::fake();
+    $listenBrainzIsUp = false;
+    Http::fake(function () use (&$listenBrainzIsUp) {
+        return $listenBrainzIsUp ? Http::response(['payload' => ['listens' => []]]) : throw new ConnectionException('Timed out');
+    });
+    $check = fn (int $times) => collect()->range(1, $times)->each(fn () => Artisan::call('music:fetch'));
+
+    $check(5);
+    $listenBrainzIsUp = true;
+    $check(1);
+    $listenBrainzIsUp = false;
+    $check(5);
+    Exceptions::assertNothingReported();
+
+    $check(1);
+    Exceptions::assertReportedCount(1);
+    Exceptions::assertReported(ConnectionException::class);
+});

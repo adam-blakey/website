@@ -65,8 +65,10 @@ Logs go to `storage/logs` and, with `LOG_STACK=single,nightwatch`, to Nightwatch
 | Command | Runs |
 | --- | --- |
 | `music:fetch`, `programming-time:fetch`, `queue:work` | every minute |
-| `blog:import-wordpress`, `blog:generate-responsive-images`, `concerts:import`, `music:clear-old` | hourly |
+| `blog:generate-responsive-images`, `concerts:import`, `music:clear-old` | hourly |
 | `cloudflare:reload` | daily |
+
+`blog:import-wordpress` isn't scheduled, since the WordPress posts were a one-time import. Run it by hand if you need it again.
 
 `queue:work` sends queued emails, so `QUEUE_CONNECTION` must be `database`. It tries each email three times, then moves it to the `failed_jobs` table; `php artisan queue:retry all` sends those again.
 
