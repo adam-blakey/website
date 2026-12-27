@@ -148,13 +148,6 @@ jobs:
       - *configure_ssh
       - *sync_build
       - *release_code
-      - name: Warm Cloudflare cache
-        run: |
-          {
-            printf '%s\n' public/build/assets/*
-            $SSH $HOST "cd domains/${{ env.DOMAIN }} && find public/storage/blog-media -type f ! -name '*.mp4'"
-          } | sed 's|^public|https://${{ env.DOMAIN }}|' \
-            | xargs -d '\n' -n 1 -P 8 curl -fsS --retry 2 -o /dev/null -w '%{http_code} %header{cf-cache-status} %{url}\n'
       - if: steps.version.outputs.new_tag
         uses: softprops/action-gh-release@v3.1.0
         with:
