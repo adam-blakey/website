@@ -59,7 +59,6 @@ jobs:
           include-hidden-files: true
 
   deploy:
-    if: ${{ github.actor != 'dependabot[bot]' }}
     needs: build_and_test
     runs-on: ubuntu-24.04
     permissions:
@@ -73,10 +72,11 @@ jobs:
           - ${{ vars.PROD_DOMAIN }}
         exclude:
           - domain: ${{ github.ref != 'refs/heads/main' && vars.PROD_DOMAIN || '' }}
-    concurrency: deploy-${{ matrix.domain }}
+    concurrency: deploy-${{ github.event.pull_request.user.login != 'dependabot[bot]' && matrix.domain || github.run_id }}
     environment:
       name: ${{ matrix.domain == vars.PROD_DOMAIN && 'production' || 'staging' }}
       url: https://${{ matrix.domain }}
+      deployment: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     env:
       SSH: ssh -i ~/.ssh/deploy -p ${{ vars.DEPLOY_SSH_PORT }} -o StrictHostKeyChecking=yes
       HOST: ${{ vars.DEPLOY_SSH_USER }}@${{ vars.DEPLOY_SSH_HOST }}
@@ -100,9 +100,11 @@ jobs:
           default_bump: ${{ github.event_name == 'schedule' && 'false' || 'minor' }}
           dry_run: true
       - uses: actions/download-artifact@v8
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         with:
           name: build
-      - env:
+      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
           PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
         run: |
@@ -111,8 +113,10 @@ jobs:
           printf '%s\n' "$PRIVATE_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - run: rsync -rltz --delete -e "$SSH" vendor public/build resources/img/sizes --relative "$HOST:domains/${{ matrix.domain }}/"
-      - run: |
+      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+        run: rsync -rltz --delete -e "$SSH" vendor public/build resources/img/sizes --relative "$HOST:domains/${{ matrix.domain }}/"
+      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+        run: |
           $SSH $HOST bash -es <<'EOF'
             set -e
             cd domains/${{ matrix.domain }}
