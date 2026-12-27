@@ -47,3 +47,15 @@ it('throttles contact form submissions', function () {
 
     $this->post('/contact', [])->assertTooManyRequests();
 });
+
+it('keeps the hourly contact limit when the visitor also requests the dashboard', function () {
+    $this->get('/dashboard')->assertUnauthorized();
+    foreach (range(1, 4) as $attempt) {
+        $this->post('/contact', [])->assertRedirect();
+    }
+
+    $this->travel(61)->seconds();
+
+    $this->post('/contact', [])->assertRedirect();
+    $this->post('/contact', [])->assertTooManyRequests();
+});
