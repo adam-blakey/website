@@ -1,0 +1,79 @@
+name: PHP Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 6'
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-check:
+    name: Composer dependency vulnerabilities
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - id: security-check
+        uses: symfonycorp/security-checker-action@v5
+      - name: Report findings in the job summary
+        if: always() && steps.security-check.outputs.vulns != ''
+        env:
+          VULNS: ${{ steps.security-check.outputs.vulns }}
+        run: |
+          {
+            echo "## Composer dependency vulnerabilities"
+            echo
+            if [ "$(jq 'length' <<< "$VULNS")" = "0" ]; then
+              echo ":white_check_mark: No known vulnerabilities found in composer.lock."
+            else
+              echo "| Package | Installed version | Advisory | CVE |"
+              echo "| --- | --- | --- | --- |"
+              jq -r '
+                to_entries[]
+                | .key as $package
+                | .value.version as $version
+                | .value.advisories[]
+                | "| \($package) | \($version) | [\(.title)](\(.link)) | \(if (.cve // "") == "" then "—" else .cve end) |"
+              ' <<< "$VULNS"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  psalm:
+    name: Psalm taint analysis
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: psalm:6
+      - run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - run: psalm --output-format=github --taint-analysis --report=results.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && hashFiles('results.sarif') != '' }}
+        with:
+          sarif_file: results.sarif
+
+  semgrep:
+    name: Semgrep scan
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run semgrep scan --config p/php --metrics=off --sarif --output semgrep.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
