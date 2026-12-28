@@ -105,9 +105,9 @@ php artisan test
 
 ## Deployment
 
-[`deploy.yml`](.github/workflows/deploy.yml) builds and tests every push and pull request, then deploys over SSH:
+[`deploy.yml`](.github/workflows/deploy.yml) builds, tests and security scans every push and pull request, then deploys over SSH:
 
 - Pull requests deploy to staging, except Dependabot's.
-- Merges to `main` deploy to staging, then to production after the environment's wait timer if the CodeQL and PHP Security workflows passed for that commit, and publish a GitHub release.
+- Merges to `main` deploy to staging, then to production after the environment's wait timer if the security scans passed, and publish a GitHub release.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org); the release version bump is worked out from them. See the [PR template](.github/pull_request_template.md).
