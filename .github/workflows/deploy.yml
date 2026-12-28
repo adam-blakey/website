@@ -118,6 +118,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       actions: write
+      checks: read
       contents: write
     concurrency: deploy-${{ vars.PROD_DOMAIN }}
     environment:
@@ -138,6 +139,15 @@ jobs:
             gh run cancel ${{ github.run_id }}
             sleep 300
           fi
+      - name: Require the security workflows to pass for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for workflow in codeql.yml php-security.yml; do
+            run_id=$(gh run list --workflow "$workflow" --commit ${{ github.sha }} --limit 1 --json databaseId --jq '.[].databaseId')
+            gh run watch "${run_id:?No $workflow run found for ${{ github.sha }}}" --exit-status
+          done
       - id: version
         uses: mathieudutour/github-tag-action@v7
         with:
