@@ -58,6 +58,20 @@ jobs:
             resources/img/sizes
           include-hidden-files: true
 
+  codeql:
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  php_security:
+    uses: ./.github/workflows/php-security.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
   deploy_staging:
     name: deploy (laravel.blakey.family)
     if: github.event.pull_request.user.login != 'dependabot[bot]'
@@ -114,7 +128,7 @@ jobs:
   deploy_production:
     name: deploy (adam.blakey.family)
     if: github.ref == 'refs/heads/main'
-    needs: deploy_staging
+    needs: [codeql, php_security, deploy_staging]
     runs-on: ubuntu-24.04
     permissions:
       actions: write
