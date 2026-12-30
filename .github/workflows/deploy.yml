@@ -163,7 +163,7 @@ jobs:
       - *sync_build
       - *release_code
       - if: steps.version.outputs.new_tag
-        uses: softprops/action-gh-release@v3.1.0
+        uses: softprops/action-gh-release@v3.1.1
         with:
           tag_name: ${{ steps.version.outputs.new_tag || steps.version.outputs.previous_tag }}
           target_commitish: ${{ github.sha }}
