@@ -23,10 +23,10 @@
                 {!! $mdi('music-box', 'shrink-0' . ($latestTrack ? ' text-sky-400 motion-safe:animate-bounce' : ''), 13) !!}
                 <span class="truncate">{{ $latestTrack ? $latestTrack->track_name . ' – ' . $latestTrack->artist_name : 'Nothing playing' }}</span>
             </a>
-            <a class="flex items-center gap-1 shrink-0 rounded px-1 hover:bg-gray-600 hover:text-white" href="{{ route('now') }}">{!! $mdi('clock-outline', $programmingTime && preg_match('/[1-9]/', $programmingTime) ? 'text-blue-400' : '', 13) !!} {{ $programmingTime ?? '0 hrs' }} programming</a>
+            <a class="flex items-center gap-1 shrink-0 rounded px-1 hover:bg-gray-600 hover:text-white" href="{{ route('now') }}">{!! $mdi('clock-outline', $programmingTime && preg_match('/[1-9]/', $programmingTime) ? 'text-blue-400' : '', 13) !!} {{ $programmingTime ?? '0 hrs' }} <span class="sr-only sm:not-sr-only">programming</span></a>
             <span class="hidden md:inline">UTF-8</span>
             @if (config('services.goatcounter.code'))
-                <x-a class="hidden md:flex items-center gap-1 shrink-0 rounded px-1 hover:bg-gray-600 hover:text-white" href="https://{{ config('services.goatcounter.code') }}.goatcounter.com" title="Public visitor stats" :noUnderline="true" :noExternalIcon="true">{!! $mdi('eye-outline', '', 13) !!} <span id="visit-count">–</span> visits</x-a>
+                <x-a class="flex items-center gap-1 shrink-0 rounded px-1 hover:bg-gray-600 hover:text-white" href="https://{{ config('services.goatcounter.code') }}.goatcounter.com" title="Public visitor stats" :noUnderline="true" :noExternalIcon="true">{!! $mdi('eye-outline', '', 13) !!} <span id="visit-count">–</span> <span class="sr-only sm:not-sr-only">visits</span></x-a>
                 <script>
                     fetch('https://{{ config('services.goatcounter.code') }}.goatcounter.com/counter/TOTAL.json')
                         .then((response) => response.json())
